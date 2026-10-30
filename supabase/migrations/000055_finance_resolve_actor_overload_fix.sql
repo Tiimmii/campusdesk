@@ -1,0 +1,41 @@
+-- Production incident forward fix.
+--
+-- 000051_finance_fee_configuration.sql defined
+-- resolve_finance_actor(uuid, text). 000052_finance_student_balances.sql
+-- later added a p_permission_code parameter via
+-- `create or replace function public.resolve_finance_actor(p_tenant_id uuid,
+-- p_tenant_slug text, p_permission_code text default 'finance.fees.manage')`
+-- - but `create or replace function` only replaces a function with the
+-- exact same signature (same parameter types/count, defaults notwith-
+-- standing). Since the new definition has three parameters and the old one
+-- had two, Postgres created a second, additional overload rather than
+-- replacing the original - both resolve_finance_actor(uuid, text) and
+-- resolve_finance_actor(uuid, text, text) have been live simultaneously
+-- ever since 000052 was applied.
+--
+-- Every one of Story 6.1's/10.1's 13 original Finance write RPCs (create,
+-- update, archive, delete for fee_categories and payment_categories; create,
+-- update, archive, delete, and fee_structure_affected_student_count for
+-- fee_structures) calls `resolve_finance_actor(p_tenant_id, p_tenant_slug)`
+-- with exactly two positional arguments. With both overloads live, that
+-- call is genuinely ambiguous - Postgres cannot tell whether to use the
+-- true two-arg function or the three-arg one with its default filling the
+-- third slot - and raises SQLSTATE 42725 ("function ... is not unique") on
+-- every single call. This broke fee category, payment category, and fee
+-- structure creation, update, archive, and delete on the remote database
+-- (discovered live: `create_fee_category` failing with a generic,
+-- unmatched Postgres error - see s10-3's Debug Log).
+--
+-- The two-arg version's body is identical in effect to the three-arg
+-- version's default ('finance.fees.manage'), so dropping the two-arg
+-- overload is behaviorally transparent to every existing call site.
+drop function if exists public.resolve_finance_actor(uuid, text);
+
+-- The three-arg overload was also never explicitly revoked from
+-- public/anon/authenticated (unlike the two-arg original), leaving it
+-- directly callable via RPC by any authenticated (or even anonymous)
+-- client. resolve_finance_actor is an internal helper only ever meant to
+-- be called from within other security definer Finance RPCs, matching
+-- resolve_admission_period_actor's established access pattern - close that
+-- gap now while touching this function's grants.
+revoke all on function public.resolve_finance_actor(uuid, text, text) from public, anon, authenticated;

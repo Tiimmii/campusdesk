@@ -1,0 +1,65 @@
+name: Continuous Integration (CI)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches:
+      - develop
+
+jobs:
+  security_hardening:
+    name: Check security hardening
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone the repository
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - name: Ensure SHA pinned actions
+        uses: zgosalvez/github-actions-ensure-sha-pinned-actions@3c16e895bb662b4d7e284f032cbe8835a57773cc # v3.0.11
+
+  app:
+    name: Quality Assurance
+    runs-on: ubuntu-latest
+
+    # Ensure that the job only runs if the pull request is not a draft
+    if: ${{ !github.event.pull_request.draft }}
+    steps:
+      - name: 📚 Checkout code
+        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+
+      - name: 🧲 Setup Node.js
+        uses: actions/setup-node@1e60f620b9541d16bece96c5465dc8ee9832be0b # v4.0.3
+        with:
+          node-version: 20
+
+      #TODO
+      - name: 🔐 Decode and write env file
+        run: |
+          if [[ -n "${{ secrets.ENCODED_ENV_FILE }}" ]]; then
+            echo "${{ secrets.ENCODED_ENV_FILE }}" | base64 --decode > .env.local
+            if [[ -s ".env.local" ]]; then
+              echo "ENV file successfully decoded."
+              echo "Environment file written to disk."
+            else
+              echo "Decoded file is empty."
+            fi
+          else
+            echo "No Base64-encoded secret found."
+          fi
+
+      - name: 📦 Install dependencies
+        run: npm ci
+
+      - name: ✨ Run Lint
+        run: npm run lint
+
+      - name: 🎩 Ensure the code is formatted correctly
+        id: format
+        run: npm run format
+
+      - name: 🏗️ Build the application
+        id: build
+        run: npm run build
+
+      - name: 🧾 Verify that there are no unexpected changes
+        id: verify-changes
+        run: |
+          git diff --exit-code || (echo "Unexpected changes found" && exit 1)

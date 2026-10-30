@@ -1,0 +1,87 @@
+-- Story 9.5: self-service "my fee balance" card for the new student
+-- dashboard. list_student_fee_balances/finance_student_balances_base
+-- (000058) are staff-facing, gated on finance.balances.read via
+-- resolve_finance_actor - a student holds no such permission (the
+-- student role template only ever holds tenant.read, by design - see
+-- Story 9.5's own Resolved Decision 1). This mirrors
+-- get_published_assessment_result's (000063) exact self-auth resolution
+-- chain (auth.uid() -> user_profiles -> student_accounts -> students)
+-- instead, then reads ONE row from the already-correct, already-hardened
+-- finance_student_balances_base - no balance-computation logic is
+-- duplicated here.
+create or replace function public.get_own_student_fee_summary(
+  p_tenant_id uuid,
+  p_tenant_slug text
+)
+returns table (
+  amount_due numeric,
+  amount_paid numeric,
+  balance_due numeric,
+  balance_status text
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_auth_user_id uuid := auth.uid();
+  v_profile_id uuid;
+  v_tenant public.tenants%rowtype;
+  v_student_account public.student_accounts%rowtype;
+begin
+  if v_auth_user_id is null then
+    raise exception 'STUDENT_FEE_SUMMARY_AUTH_REQUIRED';
+  end if;
+
+  select up.id
+  into v_profile_id
+  from public.user_profiles up
+  where up.auth_user_id = v_auth_user_id
+    and up.status = 'active'
+    and up.deleted_at is null;
+
+  if v_profile_id is null then
+    raise exception 'STUDENT_FEE_SUMMARY_PROFILE_REQUIRED';
+  end if;
+
+  select *
+  into v_tenant
+  from public.tenants t
+  where t.id = p_tenant_id
+    and t.slug = p_tenant_slug
+    and t.tenant_type = 'school'
+    and t.deleted_at is null;
+
+  if v_tenant.id is null then
+    raise exception 'STUDENT_FEE_SUMMARY_TENANT_NOT_FOUND';
+  end if;
+  if v_tenant.status not in ('setup', 'active') then
+    raise exception 'STUDENT_FEE_SUMMARY_TENANT_NOT_ACTIVE';
+  end if;
+
+  if not public.has_active_tenant_module(p_tenant_id, 'finance') then
+    raise exception 'STUDENT_FEE_SUMMARY_MODULE_DISABLED';
+  end if;
+
+  select sa.*
+  into v_student_account
+  from public.student_accounts sa
+  where sa.user_profile_id = v_profile_id
+    and sa.tenant_id = p_tenant_id;
+
+  if v_student_account.id is null then
+    raise exception 'STUDENT_FEE_SUMMARY_NO_STUDENT_ACCOUNT';
+  end if;
+
+  return query
+    select b.amount_due, b.amount_paid, b.balance_due, b.balance_status
+    from public.finance_student_balances_base(p_tenant_id) b
+    where b.student_id = v_student_account.student_id;
+end;
+$$;
+
+revoke all on function public.get_own_student_fee_summary(uuid, text) from public, anon, authenticated;
+grant execute on function public.get_own_student_fee_summary(uuid, text) to authenticated;
+
+comment on function public.get_own_student_fee_summary(uuid, text)
+is 'Self-service (auth.uid()) fee-balance summary for the caller''s own linked student record - not gated by any permission code, matching this codebase''s established student-self-service pattern (get_published_assessment_result). Reads one row from finance_student_balances_base, never recomputes balance logic independently.';

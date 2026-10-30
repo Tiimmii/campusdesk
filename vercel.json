@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "regions": ["dub1"],
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "build": {
+    "env": {
+      "NODE_VERSION": "24.x"
+    }
+  },
+  "github": {
+    "enabled": false
+  }
+}

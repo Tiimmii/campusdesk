@@ -1,0 +1,165 @@
+project_id = "campusdesk-local"
+
+# Local-only port overrides (2026-08-24): the CLI's default local ports
+# (54321-54324) collide with a different, unrelated local Supabase project
+# ("any-soap") already running on this machine. These are pure local Docker
+# port bindings, not remote-project settings - a hosted Supabase project has
+# no "port" concept of its own (it runs on Supabase's own infrastructure), so
+# `supabase config push` has nothing to push here; safe to keep even though
+# this file's other sections do get diffed against the linked remote project.
+[api]
+enabled = true
+port = 55321
+
+[db]
+major_version = 15
+port = 55322
+shadow_port = 55320
+
+[studio]
+enabled = true
+port = 55323
+
+[inbucket]
+enabled = true
+port = 55324
+
+[analytics]
+enabled = true
+port = 55327
+
+# S15-1: first Edge Function in this codebase. Serve it locally with
+# `supabase functions serve paystack --env-file supabase/functions/.env.local`
+# (create that file with PAYSTACK_SECRET_KEY=sk_test_... - it is git-ignored
+# the same way .env.local is, see .env.example for the documented variable).
+# verify_jwt = true means only an authenticated Supabase session can invoke
+# it - this is a platform-level auth check, separate from and in addition to
+# the RPC-layer permission checks in Task 1 (the function itself does no
+# authorization of its own, see index.ts's own header comment).
+[functions.paystack]
+enabled = true
+verify_jwt = true
+
+# S15-3: verify_jwt = false is required, not an oversight - Paystack's
+# webhook POST carries no Supabase JWT at all. Authenticated purely via
+# x-paystack-signature (see index.ts's own header comment for why this
+# can't share the `paystack` function above).
+[functions.paystack-webhook]
+enabled = true
+verify_jwt = false
+
+# S17-2: the shared vendor-agnostic attendance intake Edge Function
+# (architecture.md SS5.4, deferred by 000168). verify_jwt = true - this
+# story's caller is a teacher already authenticated inside the app, not an
+# anonymous/device-key caller (that's 13.3/13.4's problem later). The
+# function forwards the caller's JWT into record_qr_attendance, which is
+# itself the real authorization boundary (see index.ts's own header
+# comment).
+[functions.attendance-intake]
+enabled = true
+verify_jwt = true
+
+# S17-2, Task 4: bulk student ID card PDF generation (AC3). Not attendance-
+# specific - a general-purpose Records capability reusing architecture.md's
+# "dynamic PDF/image generation" Edge Function category.
+[functions.id-cards]
+enabled = true
+verify_jwt = true
+
+# S17-3: self-matching hardware device attendance. verify_jwt = false - a
+# standalone device has no Supabase session at all, authenticated purely
+# via its own {publicId}.{secret} credential (Scope Decision 4), same
+# reasoning as paystack-webhook's own verify_jwt = false.
+[functions.attendance-device-intake]
+enabled = true
+verify_jwt = false
+
+[db.seed]
+enabled = true
+sql_paths = ["./seeds/001_platform_catalog.sql"]
+
+# Same "whole-file push" hazard as [auth] below: this project is on the free
+# tier, which does not support vector buckets. Omitting [storage.vector]
+# entirely lets the CLI substitute its own default (enabled = true), which
+# `supabase config push` then rejects with a 402 - pin it explicitly to the
+# project's actual (disabled) state instead.
+[storage.vector]
+enabled = false
+
+# `supabase config push` diffs and pushes this ENTIRE file against the linked
+# project, not just the sections below - any [auth.*] value left unset here
+# gets pushed as the CLI's own built-in default, silently overwriting whatever
+# was actually configured on the live project. The values in [auth],
+# [auth.mfa.totp], and [auth.email] below are NOT new settings this story
+# introduces - they restore the live project's actual pre-existing values
+# (site_url, redirect URLs, MFA, confirmations, rate limit, otp_length),
+# discovered the hard way after a first push silently reset them to CLI
+# defaults. Do not remove them even though this story is only "about" SMTP
+# and templates - removing them reintroduces that regression on the next push.
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+# Live feedback: invite/recovery emails redirected fine when redirectTo was
+# localhost (local dev, already allowed below), but the deployed domain was
+# never registered here at all - Supabase Auth silently refuses to honor a
+# redirectTo that isn't in this list, which is why a real recovery link on
+# the deployed app never landed cleanly on /auth/callback.
+#
+# Live feedback (again): even with the exact "/auth/callback" entries below,
+# a real local recovery link still landed on plain "http://localhost:3000/"
+# (site_url) instead of "/auth/callback?next=..." - every redirectTo this
+# app builds includes a query string, which an exact-match entry may not
+# cover. Wildcard entries are added alongside the exact ones (Supabase's own
+# documented way to allow a path plus any query string) so redirectTo is
+# honored regardless of matching semantics. AuthHashRedirect
+# (src/features/auth/components/auth-hash-redirect.tsx) is the defense-in-
+# depth backstop if this ever still falls through to site_url.
+additional_redirect_urls = [
+  "http://localhost:3000/auth/callback",
+  "http://localhost:3000/auth/callback**",
+  ]
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m0s"
+otp_length = 8
+
+# Supabase Auth's own built-in send-rate limiter (GoTrue), separate from and
+# in addition to the Resend SMTP relay's own throughput limits. This is NOT
+# raised automatically by configuring custom SMTP above - it must be set
+# explicitly, or it silently defaults to 2 emails/hour (over_email_send_rate_limit,
+# HTTP 429) regardless of custom SMTP being wired up. Discovered via a 30-row
+# staff bulk-import test where only the first 2 invites sent; see
+# _bmad-output/implementation-artifacts/sprints/s7-support-records-post-launch-hardening.md.
+[auth.rate_limit]
+email_sent = 5000
+
+# Auth emails (invite, password reset) are sent through Resend's SMTP relay
+# with CampusDesk-branded templates instead of Supabase's default
+# sender/template, so recipients never see "Supabase" as the sender or in the
+# email content. This does not change how invitations/password resets work -
+# Supabase Auth still owns token generation, expiry, and single-use
+# invalidation; only the outgoing mail transport and content are replaced.
+# See _bmad-output/implementation-artifacts/sprints/s7-support-branded-auth-email-templates.md
+# for the full rationale, including why this uses a static SMTP relay
+# instead of a Send Email Auth Hook/Edge Function.
+[auth.email.smtp]
+enabled = true
+host = "smtp.resend.com"
+port = 587
+user = "resend"
+pass = "env(RESEND_API_KEY)"
+admin_email = "env(EMAIL_FROM_ADDRESS)"
+sender_name = "env(EMAIL_FROM_NAME)"
+
+[auth.email.template.invite]
+subject = "You're invited to CampusDesk"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.recovery]
+subject = "Reset your CampusDesk password"
+content_path = "./supabase/templates/recovery.html"
