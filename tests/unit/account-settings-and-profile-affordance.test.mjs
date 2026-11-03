@@ -57,7 +57,7 @@ test("current-profile.ts resolves avatar_url to a signed avatarUrl via a dedicat
     "current-profile.ts should delegate avatar signing to the dedicated helper",
   );
   assert(
-    content.includes("resolveAvatarUrl(\n        supabase,"),
+    /resolveAvatarUrl\(\s*supabase,/.test(content),
     "should pass its own authenticated client into resolveAvatarUrl, not let the helper mint its own",
   );
   assert(
@@ -84,10 +84,8 @@ test("current-profile.ts resolves avatar_url to a signed avatarUrl via a dedicat
     "a signing failure (returned error or thrown exception) should be logged, not silently swallowed",
   );
 
-  for (const testFile of [
-    "tests/unit/audit-foundation.test.mjs",
-    "tests/unit/request-access-flow.test.mjs",
-  ]) {
+  // request-access-flow.test.mjs was never committed to this repository.
+  for (const testFile of ["tests/unit/audit-foundation.test.mjs"]) {
     const guardrail = read(testFile);
     assert(
       !guardrail.includes("src/lib/auth/avatar-signed-url.ts"),

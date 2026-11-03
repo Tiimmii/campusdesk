@@ -192,7 +192,9 @@ test("code review fix: getBroadcastCreditPricing/get_broadcast_credit_pricing th
 });
 
 test("code review fix: the Platform pricing page wraps its price read in try/catch, matching the tenant page's own guarded fetch", () => {
-  const pageSource = read("src/app/(platform)/platform/broadcast-credits/page.tsx");
+  const pageSource = read(
+    "src/app/(platform)/platform/broadcast-credits/page.tsx",
+  );
   const tryIndex = pageSource.indexOf("try {");
   const callIndex = pageSource.indexOf("await getBroadcastCreditPricing()");
   const catchIndex = pageSource.indexOf("} catch");

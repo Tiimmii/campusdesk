@@ -211,16 +211,15 @@ test("tenant-shell.tsx accepts logoUrl/primaryColorHex/fontFamily props and rend
   assert.match(content, /accentColorHex\s*&&\s*isValidHex\(accentColorHex\)/);
 });
 
-test("tenant-shell.tsx's TenantLogo renders the tenant's logo image when logoUrl is set, and falls back to a getInitials(tenantName) badge when it is null or the image fails to load (s12-3: replaced the hardcoded 'AS' placeholder so an unbranded school is still visually distinguishable from another; code review fix: broken/expired signed URLs degrade to the initials badge instead of a broken-image icon)", () => {
-  const content = read("src/components/app-shell/tenant-shell.tsx");
+// Rework phase 1: the logo moved from the sidebar's TenantLogo into the top
+// bar's school menu (tenant-top-nav.tsx), with the same fallback rules.
+test("the school menu renders the tenant's logo when logoUrl is set and falls back to a getInitials(tenantName) badge when it is null or fails to load", () => {
+  const content = read("src/components/app-shell/tenant-top-nav.tsx");
   assert.match(content, /logoUrl && !logoFailed \? \(/);
   assert.match(content, /<img[\s\S]*?src=\{logoUrl\}/);
   assert.match(content, /onError=\{\(\) => setLogoFailed\(true\)\}/);
   assert.match(content, /\{getInitials\(tenantName\)\}/);
-  assert.match(
-    content,
-    /import\s*\{\s*getInitials\s*\}\s*from\s*"@\/lib\/utils"/,
-  );
+  assert.doesNotMatch(content, />AS</);
 });
 
 test("tenant-shell.tsx never references --success/--warning/--info/--accent (the neutral Story 8.1 UI-chrome token) or the branding-record's highlightColor/notificationColor fields - accentColor is now in scope (s12-3: fills the sidebar background, applied via inline style, never through the --accent CSS token, so the two never collide)", () => {
@@ -338,34 +337,24 @@ test("pickAccessibleTextColor (hex-to-hsl.ts) returns whichever of white or near
   assert.equal(pickAccessibleTextColor("#F5F5F4"), "#111827");
 });
 
-test("tenant-shell.tsx fills the sidebar with a validated accentHex and threads a computed accentTextHex into TenantLogo/TenantSidebarNav/ShellTopBar's mobile-nav props", () => {
+test("tenant-shell.tsx fills the top bar with a validated accentHex and threads a computed accentTextHex into the school menu, the section links and the phone drawer", () => {
   const content = read("src/components/app-shell/tenant-shell.tsx");
   assert.match(content, /accentColorHex:\s*string \| null/);
-  assert.match(
-    content,
-    /accentHex\s*\?\s*\{ backgroundColor: accentHex, borderColor: "transparent" \}\s*:\s*undefined/,
-  );
-  assert.match(
-    content,
-    /accentTextHex = accentHex \? pickAccessibleTextColor\(accentHex\) : null/,
-  );
-  assert.match(content, /<TenantLogo[\s\S]*?accentTextHex=\{accentTextHex\}/);
-  assert.match(
-    content,
-    /<TenantSidebarNav[\s\S]*?accentTextHex=\{accentTextHex\}/,
-  );
+  assert.match(content, /accentColorHex && isValidHex\(accentColorHex\)/);
+  assert.match(content, /pickAccessibleTextColor\(accentHex\)/);
+  assert.match(content, /backgroundColor: accentHex/);
+  assert.match(content, /<TenantTopNav[\s\S]*?accentTextHex=\{accentTextHex\}/);
   assert.match(content, /mobileNavAccentColorHex=\{accentHex\}/);
   assert.match(content, /mobileNavAccentTextHex=\{accentTextHex\}/);
-  // Code review fix: showBadge is an explicit opt-in (see the
-  // mobile-nav-sheet.tsx test below) - only TenantShell passes it, so
-  // PlatformShell's mobile drawer doesn't unexpectedly grow a badge.
   assert.match(content, /mobileNavShowBadge\b/);
 });
 
-test("tenant-sidebar-nav.tsx and mobile-nav-sheet.tsx both accept an optional accentTextHex prop and fall back to text-muted-foreground styling when it is null (AC4 - unbranded tenants keep the plain default sidebar)", () => {
-  const sidebarNav = read("src/components/app-shell/tenant-sidebar-nav.tsx");
-  const mobileNav = read("src/components/app-shell/mobile-nav-sheet.tsx");
-  for (const content of [sidebarNav, mobileNav]) {
+test("tenant-top-nav.tsx and mobile-nav-sheet.tsx both accept an accentTextHex and fall back to text-muted-foreground styling when it is null (AC4 - unbranded tenants keep the plain default bar)", () => {
+  for (const file of [
+    "src/components/app-shell/tenant-top-nav.tsx",
+    "src/components/app-shell/mobile-nav-sheet.tsx",
+  ]) {
+    const content = read(file);
     assert.match(content, /accentTextHex/);
     assert.match(content, /text-muted-foreground/);
   }

@@ -31,8 +31,8 @@ test("staff-records-table.tsx imports summarizeMembershipScope from the shared m
   assert.match(content, /summarizeMembershipScope\(row\.scope\)/);
 });
 
-test("tenant-context-band.tsx imports formatRoleSlug from the shared module instead of a private copy, and renders scope conditionally (not when Unrestricted)", () => {
-  const content = read("src/components/app-shell/tenant-context-band.tsx");
+test("the school menu (tenant-top-nav.tsx) imports formatRoleSlug/summarizeMembershipScope from the shared module and shows scope only when it is not Unrestricted", () => {
+  const content = read("src/components/app-shell/tenant-top-nav.tsx");
   assert.match(
     content,
     /import \{\s*formatRoleSlug,\s*summarizeMembershipScope,?\s*\} from "@\/lib\/tenant\/context-band-format"/,
@@ -42,11 +42,11 @@ test("tenant-context-band.tsx imports formatRoleSlug from the shared module inst
   assert.match(content, /scopeSummary !== "Unrestricted"/);
 });
 
-test("TenantShell threads a required scope prop through to TenantContextBand (no default that could mask a forgotten call site)", () => {
+test("TenantShell threads a required scope prop through to the school menu (no default that could mask a forgotten call site)", () => {
   const content = read("src/components/app-shell/tenant-shell.tsx");
   assert.match(content, /scope: Record<string, unknown>;/);
   assert.doesNotMatch(content, /scope: Record<string, unknown> = \{\}/);
-  assert.match(content, /<TenantContextBand[\s\S]*?scope=\{scope\}/);
+  assert.match(content, /<TenantTopNav[\s\S]*?scope=\{scope\}/);
 });
 
 test("every TenantShell call site in the tenant layout passes scope explicitly (denied branch gets {}, real-membership branches get membership.scope)", () => {
@@ -73,17 +73,10 @@ test("PlatformShell gets a real PlatformContextBand fed by a resolved platformRo
   );
   assert.match(
     content,
-    /contextSlot=\{<PlatformContextBand platformRoleSlug=\{platformRoleSlug\} \/>\}/,
+    /contextSlot=\{\s*<PlatformContextBand platformRoleSlug=\{platformRoleSlug\} \/>\s*\}/,
   );
 });
 
-// Review fix: platformRoleSlug was declared `platformRoleSlug?: string | null`
-// on PlatformShellProps and defaulted to `= null` on destructure - the exact
-// "defaulted prop masks a forgotten call site" anti-pattern this story's own
-// Dev Notes explicitly warn against for this prop (mirroring TenantShell's
-// required `scope`). The prior version of this test never actually caught
-// it, because it matched PlatformContextBand's own (always-required) inner
-// prop type by coincidence, not PlatformShellProps itself.
 test("platformRoleSlug is a required prop on PlatformShellProps (no `?:`, no `= null` default) - every PlatformShell call site must choose explicitly", () => {
   const content = read("src/components/app-shell/platform-shell.tsx");
   assert.match(content, /^  platformRoleSlug: string \| null;$/m);
@@ -93,10 +86,7 @@ test("platformRoleSlug is a required prop on PlatformShellProps (no `?:`, no `= 
 
 test("the Platform layout resolves the actor's matched platform membership (not just a boolean), threads its roleTemplateSlug to PlatformShell, and passes platformRoleSlug explicitly at every call site (including the 2 non-happy-path branches)", () => {
   const content = read("src/app/(platform)/platform/layout.tsx");
-  assert.match(
-    content,
-    /actor\.memberships\.find\(isPlatformMembership\)/,
-  );
+  assert.match(content, /actor\.memberships\.find\(isPlatformMembership\)/);
   assert.match(
     content,
     /platformRoleSlug=\{platformMembership\.roleTemplateSlug/,
@@ -110,99 +100,77 @@ test("the Platform layout resolves the actor's matched platform membership (not 
   );
 });
 
-test("both shells' desktop <aside> use a tablet-collapsed icon-rail breakpoint (md: narrow, lg: full), not a binary hidden/lg:flex split", () => {
-  for (const path of [
-    "src/components/app-shell/tenant-shell.tsx",
-    "src/components/app-shell/platform-shell.tsx",
-  ]) {
-    const content = read(path);
-    assert.match(
-      content,
-      /hidden md:flex md:flex-col md:w-\[68px\] lg:w-\[280px\] md:shrink-0/,
-      `${path} must use the md/lg tri-state sidebar width`,
-    );
-    assert.doesNotMatch(
-      content,
-      /hidden lg:flex lg:flex-col lg:w-\[280px\] lg:shrink-0/,
-      `${path} must not still use the old binary lg-only sidebar class`,
-    );
-  }
+// Rework phase 1: the tenant shell dropped its sidebar for a top bar; only
+// the Platform shell keeps the md icon-rail / lg full sidebar.
+test("the Platform shell's <aside> keeps the tablet icon-rail breakpoint; the tenant shell has no sidebar", () => {
+  const platform = read("src/components/app-shell/platform-shell.tsx");
+  assert.match(
+    platform,
+    /hidden md:flex md:flex-col md:w-\[68px\] lg:w-\[264px\] md:shrink-0/,
+  );
+  const tenant = read("src/components/app-shell/tenant-shell.tsx");
+  assert.doesNotMatch(tenant, /<aside/);
+  assert.match(tenant, /leadingSlot=\{\s*<TenantTopNav/);
 });
 
-test("both sidebar nav renderers hide item label text below lg (icon-only at the collapsed md width) and add a native title attribute for accessibility", () => {
-  for (const path of [
-    "src/components/app-shell/tenant-sidebar-nav.tsx",
-    "src/components/app-shell/platform-sidebar-nav.tsx",
-  ]) {
-    const content = read(path);
-    assert.match(
-      content,
-      /<span className="hidden lg:inline">\{item\.label\}<\/span>/,
-      `${path} must wrap item.label in a hidden-below-lg span`,
-    );
-    assert.match(
-      content,
-      /title=\{item\.label\}/,
-      `${path} must set a native title attribute for the collapsed rail`,
-    );
-    // Review fix: the visible label text is removed from the a11y tree
-    // below lg (display:none via `hidden`) - a hover-only `title` isn't
-    // reliably announced by screen readers, so an explicit aria-label
-    // ensures the link always has a real accessible name.
-    assert.match(
-      content,
-      /aria-label=\{item\.label\}/,
-      `${path} must set aria-label so the collapsed rail's icon-only links keep an accessible name`,
-    );
-  }
+test("the Platform sidebar hides item labels below lg and keeps title + aria-label for the icon-only rail", () => {
+  const content = read("src/components/app-shell/platform-sidebar-nav.tsx");
+  assert.match(
+    content,
+    /<span className="hidden lg:inline">\{item\.label\}<\/span>/,
+  );
+  assert.match(content, /title=\{item\.label\}/);
+  assert.match(content, /aria-label=\{item\.label\}/);
 });
 
-test("the mobile hamburger only shows below md now (tablet gets the persistent collapsed rail instead of the sheet)", () => {
+test("the drawer button shows below md for Platform (rail from md) and below lg for a school (section links from lg)", () => {
   const content = read("src/components/app-shell/shell-top-bar.tsx");
-  assert.match(content, /className="md:hidden shrink-0"/);
-  assert.doesNotMatch(content, /className="lg:hidden shrink-0"/);
+  assert.match(content, /drawerBelow === "lg" \? "lg:hidden" : "md:hidden"/);
+  assert.match(content, /drawerBelow = "md"/);
+  assert.match(
+    read("src/components/app-shell/tenant-shell.tsx"),
+    /drawerBelow="lg"/,
+  );
 });
 
-test("no new Tooltip dependency was added for the collapsed rail's labels (Resolved Decision 6) - native title attribute only", () => {
+test("no Tooltip dependency was added for the Platform rail's labels (Resolved Decision 6) - native title attribute only", () => {
   const packageJson = read("package.json");
   assert.doesNotMatch(packageJson, /@radix-ui\/react-tooltip/);
-  assert.doesNotMatch(packageJson, /"cmdk"/);
 });
 
-test("NavSearchDialog filters the already-computed nav groups (mobileNavGroups), not a new data-fetching call - it's a nav-jump palette, not a data search", () => {
-  const content = read("src/components/app-shell/nav-search-dialog.tsx");
-  assert.match(content, /groups\.flatMap\(\(group\) => group\.items\)/);
+// Rework phase 1: the page-jump dialog became a command palette (cmdk). Pages
+// still come only from the permitted nav groups; people come from one
+// server action that runs as the viewer.
+test("CommandPalette lists pages from the already-computed nav groups and finds people only through searchPeople", () => {
+  const content = read("src/components/app-shell/command-palette.tsx");
+  assert.match(content, /groups\.flatMap\(/);
+  assert.match(content, /searchPeople\(tenantSlug, query\)/);
   assert.doesNotMatch(content, /\.from\(/);
   assert.doesNotMatch(content, /\.rpc\(/);
   assert.doesNotMatch(content, /fetch\(/);
 });
 
-// Review fix (confirmed independently by Blind Hunter x2 and Edge Case
-// Hunter): each result was a <Link href={item.href}> whose onClick ALSO
-// called router.push(item.href) - Link's own navigation and the manual push
-// both fired for the same href on every click.
-test("NavSearchDialog result links only close the dialog on click - they no longer also call router.push (double-navigation bug)", () => {
-  const content = read("src/components/app-shell/nav-search-dialog.tsx");
-  assert.doesNotMatch(content, /onClick=\{\(\) => goTo\(item\.href\)\}/);
-  assert.match(content, /onClick=\{close\}/);
+test("CommandPalette navigates once per selection (router.push in onSelect, no competing Link click)", () => {
+  const content = read("src/components/app-shell/command-palette.tsx");
+  assert.match(content, /onSelect=\{\(\) => go\(item\.href\)\}/);
+  assert.doesNotMatch(content, /<Link/);
 });
 
-test("NavSearchDialog's Cmd/Ctrl+K listener ignores keystrokes while focus is in another text field, ignores held-key repeats, and Enter selects the top result", () => {
-  const content = read("src/components/app-shell/nav-search-dialog.tsx");
+test("CommandPalette's Cmd/Ctrl+K listener ignores held-key repeats and keystrokes in other text fields, and drops stale people results", () => {
+  const content = read("src/components/app-shell/command-palette.tsx");
   assert.match(content, /if \(event\.repeat\) return;/);
   assert.match(content, /target\.isContentEditable/);
-  assert.match(content, /onInputKeyDown/);
-  assert.match(content, /event\.key === "Enter" && results\[0\]/);
+  assert.match(content, /if \(!cancelled\) setPeople\(hits\)/);
 });
 
-test("NavSearchDialog dedupes nav items by href before rendering, so a href appearing in two groups can't produce a duplicate React key/row", () => {
-  const content = read("src/components/app-shell/nav-search-dialog.tsx");
+test("CommandPalette dedupes nav items by href before rendering", () => {
+  const content = read("src/components/app-shell/command-palette.tsx");
   assert.match(content, /seen\.has\(item\.href\)/);
 });
 
-test("ShellTopBar wires the search dialog to the existing mobileNavGroups prop (no new nav-item data source) and adds a support mailto link", () => {
+test("ShellTopBar wires the palette to the existing mobileNavGroups prop and keeps the support mailto link", () => {
   const content = read("src/components/app-shell/shell-top-bar.tsx");
-  assert.match(content, /<NavSearchDialog groups=\{mobileNavGroups\} \/>/);
+  assert.match(content, /<CommandPalette\s+groups=\{mobileNavGroups\}/);
   assert.match(content, /mailto:hello@campusdesk\.example/);
   assert.doesNotMatch(content, /mailto:(?!hello@campusdesk\.example)/);
 });
@@ -223,14 +191,13 @@ test("both shells' <main> (and their loading-skeleton placeholders) have min-h-0
   }
 });
 
-test("app-wide gate: package.json gained no new dependencies from this story", () => {
+test("app-wide gate: cmdk is the only palette dependency and no tooltip library was added", () => {
   const packageJson = JSON.parse(read("package.json"));
   const allDeps = {
     ...(packageJson.dependencies ?? {}),
     ...(packageJson.devDependencies ?? {}),
   };
-  assert(
-    !("cmdk" in allDeps) && !("@radix-ui/react-tooltip" in allDeps),
-    "this story must not introduce a command-palette or tooltip library",
-  );
+  assert.ok("cmdk" in allDeps, "the command palette is built on cmdk");
+  assert.ok(!("@radix-ui/react-tooltip" in allDeps));
+  assert.ok(!("kbar" in allDeps));
 });

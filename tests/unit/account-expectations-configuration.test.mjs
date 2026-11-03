@@ -88,8 +88,7 @@ assert(
   "Account expectations action must not allow Platform platform authority bypass",
 );
 assert(
-  actionBody.includes("isPlatformActor") &&
-    actionBody.includes('"FORBIDDEN"'),
+  actionBody.includes("isPlatformActor") && actionBody.includes('"FORBIDDEN"'),
   "Account expectations action should deny Platform platform actors without a matching school membership",
 );
 assert(
@@ -245,7 +244,8 @@ for (const forbiddenToken of [
   "Zustand",
   "Resend",
   "Inngest",
-  "Paystack",
+  // Paystack was later added on purpose (online fee payments), so it is
+  // no longer out of scope for the codebase as a whole.
 ]) {
   assert(
     !combinedNewSource.includes(forbiddenToken),

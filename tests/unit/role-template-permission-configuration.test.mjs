@@ -127,8 +127,7 @@ assert(
   "Role-template permission action must not allow Platform platform authority bypass",
 );
 assert(
-  actionBody.includes("isPlatformActor") &&
-    actionBody.includes('"FORBIDDEN"'),
+  actionBody.includes("isPlatformActor") && actionBody.includes('"FORBIDDEN"'),
   "Role-template permission action should deny Platform platform actors without a matching school membership",
 );
 assert(

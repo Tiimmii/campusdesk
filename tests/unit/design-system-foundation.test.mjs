@@ -14,15 +14,17 @@ const read = (path) => fs.readFileSync(path, "utf8");
 const globalsCss = read("src/app/globals.css");
 const tailwindConfig = read("tailwind.config.ts");
 
-test("globals.css defines --primary as CampusDesk teal (not the stock shadcn near-black grayscale) in both :root and .dark", () => {
-  assert.match(globalsCss, /--primary:\s*175 77% 26%;/);
-  assert.match(globalsCss, /--primary:\s*171 77% 64%;/);
+// The redesign replaced the teal with the CampusDesk ink (light) and the
+// field yellow-green (dark). Still never the stock shadcn grayscale.
+test("globals.css defines --primary as the CampusDesk ink (light) and field (dark), not the stock shadcn near-black grayscale", () => {
+  assert.match(globalsCss, /--primary:\s*222 56% 15%;/);
+  assert.match(globalsCss, /--primary:\s*75 81% 63%;/);
   assert.doesNotMatch(globalsCss, /--primary:\s*0 0% 9%;/);
   assert.doesNotMatch(globalsCss, /--primary:\s*0 0% 98%;/);
 });
 
-test("globals.css's light-mode --primary-foreground matches Resolved Decision 2's literal spec value (code review fix)", () => {
-  assert.match(globalsCss, /--primary-foreground:\s*0 0% 100%;/);
+test("globals.css's light-mode --primary-foreground is the paper tone that pairs with the ink primary", () => {
+  assert.match(globalsCss, /--primary-foreground:\s*211 50% 96\.4%;/);
 });
 
 test("src/lib/theme/tokens.ts (code review fix) records PRIMARY_TEAL_DARK and ACCESS_AMBER_TEXT as named constants instead of leaving them as magic hex only in CSS comments", () => {
@@ -52,9 +54,8 @@ test("globals.css defines new --success/--warning/--info semantic tokens (with f
 test("globals.css documents the domain-color-to-module mapping above the chart palette", () => {
   assert.match(
     globalsCss,
-    /chart-1: Records, chart-2: Admissions, chart-3: Finance/,
+    /One chart colour per staff module: records, admissions, finance,/,
   );
-  assert.match(globalsCss, /chart-4: Examinations, chart-5: Permissions/);
 });
 
 test("tailwind.config.ts wires success/warning/info into theme.extend.colors matching the existing destructive {DEFAULT, foreground} shape", () => {
@@ -129,7 +130,7 @@ test("layout.tsx wires ThemeProvider around children+Toaster, has suppressHydrat
     layout,
     /import \{ ThemeProvider \} from "@\/components\/theme-provider";/,
   );
-  assert.match(layout, /<html lang="en" suppressHydrationWarning>/);
+  assert.match(layout, /<html\s+lang="en"\s+suppressHydrationWarning/);
   assert.match(layout, /<ThemeProvider>/);
   const providerStart = layout.indexOf("<ThemeProvider>");
   const providerEnd = layout.indexOf("</ThemeProvider>");
@@ -180,28 +181,34 @@ test("tenant-shell.tsx and platform-shell.tsx both import shell-top-bar.tsx's Sh
   );
 });
 
-test("the five originally-scoped shared shell-chrome files no longer hardcode #115E59, and use bg-primary/text-primary-foreground instead", () => {
+test("the shared shell-chrome files no longer hardcode #115E59; active nav states use the primary token", () => {
   const files = [
     "src/components/app-shell/tenant-shell.tsx",
     "src/components/app-shell/platform-shell.tsx",
-    "src/components/app-shell/tenant-sidebar-nav.tsx",
+    "src/components/app-shell/tenant-top-nav.tsx",
     "src/components/app-shell/platform-sidebar-nav.tsx",
     "src/components/app-shell/mobile-nav-sheet.tsx",
   ];
   for (const file of files) {
-    const content = read(file);
     assert.doesNotMatch(
-      content,
+      read(file),
       /#115E59/,
       `${file} must no longer hardcode the teal hex literal`,
     );
-    assert.match(content, /bg-primary\b/, `${file} must use bg-primary`);
-    assert.match(
-      content,
-      /text-primary-foreground\b/,
-      `${file} must use text-primary-foreground`,
-    );
   }
+  for (const file of [
+    "src/components/app-shell/platform-sidebar-nav.tsx",
+    "src/components/app-shell/mobile-nav-sheet.tsx",
+  ]) {
+    const content = read(file);
+    assert.match(content, /bg-primary\b/, `${file} must use bg-primary`);
+    assert.match(content, /text-primary-foreground\b/);
+  }
+  assert.match(
+    read("src/components/app-shell/tenant-top-nav.tsx"),
+    /after:bg-primary/,
+    "the top bar's active section underline uses the primary token",
+  );
 });
 
 test("badge.tsx's default and success variants are token-driven, not hardcoded per-theme hex pairs", () => {
@@ -217,16 +224,6 @@ test("badge.tsx's default and success variants are token-driven, not hardcoded p
   assert.doesNotMatch(
     badge,
     /#0F766E|#CCFBF1|#115E59|#FBBF24|#451A03|#FDE68A|#047857|#ECFDF5|#6EE7B7/,
-  );
-});
-
-test("tenant-context-band.tsx's STATUS_CONFIG uses success/warning tokens instead of hand-paired green/amber Tailwind literals", () => {
-  const band = read("src/components/app-shell/tenant-context-band.tsx");
-  assert.match(band, /className: "bg-success\/10 text-success"/);
-  assert.match(band, /className: "bg-warning\/10 text-warning"/);
-  assert.doesNotMatch(
-    band,
-    /green-100|green-800|green-900|amber-100|amber-800|amber-900/,
   );
 });
 

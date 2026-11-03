@@ -72,7 +72,9 @@ test("exam/[tenantSlug]/page.tsx's eyebrow label is migrated to text-primary, cl
   );
   const eyebrowCount = (
     content.match(
-      /text-sm font-semibold uppercase tracking-normal text-primary/g,
+      // The redesign dropped uppercase labels (sentence case only); the
+      // label still takes the tenant's primary color.
+      /text-sm font-semibold tracking-normal text-primary/g,
     ) ?? []
   ).length;
   assert.equal(

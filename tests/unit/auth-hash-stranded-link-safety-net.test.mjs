@@ -62,9 +62,7 @@ assert(
 
 assert(
   configToml.includes('"http://localhost:3000/auth/callback**"') &&
-    configToml.includes(
-      '',
-    ),
+    configToml.includes(""),
   "wildcard redirect entries must be registered alongside the exact ones so a redirectTo with a query string (every redirectTo this app builds includes ?next=...) is unambiguously covered",
 );
 

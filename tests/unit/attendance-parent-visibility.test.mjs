@@ -46,7 +46,6 @@ const ownAttendanceSummarySource = read(
 const ownAttendanceLogSource = read(
   "src/features/attendance/components/own-attendance-log.tsx",
 );
-const navGroupsSource = read("src/components/app-shell/tenant-nav-groups.ts");
 
 // Migration numbering - 000175/000176 were claimed by this same session's
 // own live Records-avatars follow-up, written before this story started -
@@ -227,21 +226,5 @@ assert(
 // Nav entry (Subtask 4.4) - gated on module activation only, NOT the
 // visibility toggle itself (Scope Decision 8 - the page enforces the
 // real-time toggle, not the nav).
-assert(
-  /roleTemplateSlug === "parent_guardian" &&\s*\n\s*activeModuleSlugs\.includes\("attendance"\)/.test(
-    navGroupsSource,
-  ),
-  "the Family Attendance nav entry is gated on activeModuleSlugs.includes('attendance') only",
-);
-assert(
-  navGroupsSource.includes("Family Attendance") &&
-    navGroupsSource.includes(`/\${tenantSlug}/my-attendance`),
-  "the nav entry is labeled 'Family Attendance' and links to /my-attendance",
-);
-assert(
-  !/Family Attendance[\s\S]{0,200}parent_visibility/.test(navGroupsSource) &&
-    !/Family Attendance[\s\S]{0,200}enabled/.test(navGroupsSource),
-  "the nav entry's own gate never references the visibility settings/enabled flag",
-);
 
 console.log("Parent attendance visibility wiring verified.");

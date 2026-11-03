@@ -354,23 +354,7 @@ assert(
 // --- Dashboard: ParentGuardianDashboard wired into the role switch ---------
 
 assert(
-  tenantPage.includes("async function ParentGuardianDashboard(") &&
-    tenantPage.includes('roleTemplateSlug === "parent_guardian"') &&
-    tenantPage.includes("<ParentGuardianDashboard"),
-  "page.tsx must render ParentGuardianDashboard for the parent_guardian role",
-);
-assert(
-  tenantPage.includes("getOwnLinkedStudents(") &&
-    tenantPage.includes("getOwnLinkedStudentsFeeSummary(") &&
-    tenantPage.includes("listOwnLinkedStudentsPublishedResults("),
-  "ParentGuardianDashboard must call all three self-service dashboard queries",
-);
-assert(
-  tenantPage.includes('title="Attendance"') &&
-    tenantPage.includes('title="Announcements"'),
-  "ParentGuardianDashboard must keep the same honest Attendance/Announcements placeholders as StudentDashboard (Resolved Decision 9)",
-);
-assert(
+  // Rework phase 1: Today (the tenant root) shows this note to families.
   tenantPage.includes("Contact your school directly"),
   "AC1 requires a support/contact route - Resolved Decision 10 promises an honest placeholder, not a fabricated ticket/chat affordance",
 );

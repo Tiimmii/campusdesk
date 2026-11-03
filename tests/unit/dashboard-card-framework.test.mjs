@@ -77,7 +77,12 @@ test("moduleStateNotice is a plain optional prop with zero internal role/module 
 
 test("DashboardCard's isLoading overlay reuses AdminTableLoadingOverlay's exact established shape (absolute inset-0, bg-background/70, backdrop-blur, Spinner) over a relative, fixed-min-height container", () => {
   const content = read("src/components/dashboard/dashboard-card.tsx");
-  assert.match(content, /className=\{cn\("relative", className\)\}/);
+  // The redesign restyled the card (top rule, no box) but it stays a
+  // relative container so the overlay can cover it.
+  assert.match(
+    content,
+    /className=\{cn\(\s*"relative[^"]*",\s*className,?\s*\)\}/,
+  );
   assert.match(content, /min-h-\[104px\]/);
   assert.match(
     content,

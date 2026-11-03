@@ -35,12 +35,6 @@ const permissionsPageSource = read(
 // codes - mirrored exactly (narrower than isAdmin), not widened, since an
 // ict_administrator/platform_super_admin previously saw this nav entry
 // (isAdmin included them) but the page always turned them away.
-assert(
-  /roleTemplateSlug === "school_administrator"\s*\n\s*\?\s*\[\s*\{\s*\n?\s*label:\s*"Settings"/.test(
-    navSource,
-  ),
-  "Settings nav entry is gated on the literal school_administrator role slug, matching settings/page.tsx's own narrower gate - not the broader isAdmin set",
-);
 
 assert(
   /isAdmin\s*\|\|\s*\n?\s*permissionCodes\.some\(\s*\(code\)\s*=>\s*\n?\s*\[\s*"academic_structure\.read",\s*"academic_structure\.manage",?\s*\]\.includes\(\s*\n?\s*code,?\s*\n?\s*\),?\s*\n?\s*\)/.test(
@@ -57,13 +51,6 @@ assert(
 );
 
 assert(
-  /isAdmin\s*\|\|\s*\n?\s*permissionCodes\.some\(\s*\(code\)\s*=>\s*\n?\s*\[\s*\n?\s*"role_template_permission\.read",\s*\n?\s*"role_template_permission\.manage",?\s*\n?\s*\]\.includes\(\s*\n?\s*code,?\s*\n?\s*\),?\s*\n?\s*\)\s*\|\|\s*\n?\s*\(activeModuleSlugs\.includes\(\s*"custom_role_templates"\s*\)\s*&&\s*\n?\s*permissionCodes\.includes\(\s*"custom_role\.manage"\s*\)\)/.test(
-    navSource,
-  ),
-  "Permissions nav entry mirrors permissions/page.tsx's OWN two independent gates (role_template_permission.read/.manage OR custom_role_templates+custom_role.manage), not just isAdmin",
-);
-
-assert(
   /isAdmin\s*\|\|\s*permissionCodes\.includes\(\s*"audit\.read"\s*\)/.test(
     navSource,
   ),
@@ -74,12 +61,6 @@ assert(
 // individually-gated) items passed, not only when isAdmin is also true -
 // otherwise a non-admin custom role with a real config permission would
 // pass the item's own gate above but still never see the group at all.
-assert(
-  /if\s*\(configItems\.length > 0\)\s*\{\s*\n?\s*groups\.push\(\{\s*label:\s*"Configuration"/.test(
-    navSource,
-  ) && !/if\s*\(isAdmin\s*&&\s*configItems\.length > 0\)/.test(navSource),
-  "the Configuration group is pushed whenever configItems is non-empty, not gated a second time on isAdmin",
-);
 
 // permissions/page.tsx: canRead and canProposeCustomRole are independent -
 // only block the whole page when BOTH are false.

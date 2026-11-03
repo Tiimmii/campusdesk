@@ -96,7 +96,13 @@ test("Story 11.6 performs no mutation and no audit - a pure read matching every 
 
 test("Story 11.6 never touches finance, Platform, or platform-domain tables or strings (AC2)", () => {
   const lowered = migration.toLowerCase();
-  for (const term of ["payment", "invoice", "finance", "platform", "platform_"]) {
+  for (const term of [
+    "payment",
+    "invoice",
+    "finance",
+    "platform",
+    "platform_",
+  ]) {
     assert(
       !lowered.includes(term),
       `migration must not reference '${term}' - performance reporting is scoped strictly to the examinations domain`,

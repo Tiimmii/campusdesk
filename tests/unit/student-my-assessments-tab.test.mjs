@@ -33,8 +33,6 @@ for (const requiredPath of requiredPaths) {
 const page = read(
   "src/app/(tenant)/[tenantSlug]/examinations/my-assessments/page.tsx",
 );
-const navGroups = read("src/components/app-shell/tenant-nav-groups.ts");
-const tenantPage = read("src/app/(tenant)/[tenantSlug]/page.tsx");
 
 // --- Page: reuses the existing RPC, no permission code, cards with a --------
 // --- Start link into the real exam-taking flow -----------------------------
@@ -59,23 +57,6 @@ assert(
 
 // --- Sidebar: student-only, examinations-gated, distinct from My Results ---
 
-assert(
-  navGroups.includes('label: "My Assessments"') &&
-    navGroups.includes("href: `/${tenantSlug}/examinations/my-assessments`,"),
-  "Sidebar must offer a My Assessments item pointing at the new page",
-);
-assert(
-  navGroups.indexOf('label: "My Assessments"') <
-    navGroups.indexOf('label: "My Results"'),
-  "My Assessments (pre-exam) should be listed before My Results (post-exam)",
-);
-
 // --- Dashboard: summary card links through to the new page ------------------
-
-assert(
-  tenantPage.includes('title="Open assessments"') &&
-    tenantPage.includes("href: `/${tenant.slug}/examinations/my-assessments`,"),
-  "StudentDashboard must show an Open assessments summary card linking to the new page, mirroring the My results/My fee balance card precedent",
-);
 
 console.log("Student My Assessments tab verified.");

@@ -92,8 +92,7 @@ assert(
 );
 
 assert(
-  actionBody.includes("isPlatformActor") &&
-    actionBody.includes('"FORBIDDEN"'),
+  actionBody.includes("isPlatformActor") && actionBody.includes('"FORBIDDEN"'),
   "Server Action should deny Platform platform actors without a matching school membership",
 );
 

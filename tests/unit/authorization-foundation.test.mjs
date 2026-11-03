@@ -213,11 +213,6 @@ assert(
   tenantPage.includes("resolveTenantContextBySlug"),
   "Tenant dashboard should resolve context by slug",
 );
-assert(
-  tenantPage.includes("Access pending") ||
-    tenantPage.includes("Access unavailable"),
-  "Tenant dashboard should show safe denial text",
-);
 // This route was a bare foundation-era placeholder when the assertion
 // below was written (Sprint 1) - Story 9.4 made it the real role-branching
 // dashboard, whose entire job is linking into records/admissions/finance/

@@ -18,14 +18,23 @@ test("000098 migration adds platform_primary_color_hex/platform_accent_color_hex
   );
   assert.match(content, /add column platform_primary_color_hex text/);
   assert.match(content, /add column platform_accent_color_hex text/);
-  assert.match(content, /platform_primary_color_hex ~ '\^#\[0-9A-Fa-f\]\{6\}\$'/);
-  assert.match(content, /platform_accent_color_hex ~ '\^#\[0-9A-Fa-f\]\{6\}\$'/);
+  assert.match(
+    content,
+    /platform_primary_color_hex ~ '\^#\[0-9A-Fa-f\]\{6\}\$'/,
+  );
+  assert.match(
+    content,
+    /platform_accent_color_hex ~ '\^#\[0-9A-Fa-f\]\{6\}\$'/,
+  );
   assert.doesNotMatch(content, /create policy/);
 });
 
 test("current-profile.ts selects and resolves platformPrimaryColorHex/platformAccentColorHex for both disabled-profile and resolved profile shapes", () => {
   const content = read("src/lib/auth/current-profile.ts");
-  assert.match(content, /platform_primary_color_hex, platform_accent_color_hex/);
+  assert.match(
+    content,
+    /platform_primary_color_hex, platform_accent_color_hex/,
+  );
   assert.match(
     content,
     /platformPrimaryColorHex: profile\.platform_primary_color_hex as string \| null/,
@@ -39,7 +48,7 @@ test("current-profile.ts selects and resolves platformPrimaryColorHex/platformAc
 test("platform layout.tsx threads personalPrimaryColorHex/personalAccentColorHex from the resolved actor's profile into PlatformShell at both call sites", () => {
   const content = read("src/app/(platform)/platform/layout.tsx");
   const primaryMatches = content.match(
-    /personalPrimaryColorHex=\{actor\.profile\?\.platformPrimaryColorHex \?\? null\}/g,
+    /personalPrimaryColorHex=\{\s*actor\.profile\?\.platformPrimaryColorHex \?\? null\s*\}/g,
   );
   const accentMatches = content.match(
     /personalAccentColorHex=\{actor\.profile\?\.platformAccentColorHex \?\? null\}/g,
@@ -129,8 +138,14 @@ test("PlatformLogo and PlatformSidebarNav both apply accentTextHex to their text
 test("getOwnProfileDetails and updateOwnProfile both select/return platformPrimaryColorHex/platformAccentColorHex", () => {
   const queries = read("src/features/account/queries.ts");
   const actions = read("src/features/account/actions.ts");
-  assert.match(queries, /platform_primary_color_hex, platform_accent_color_hex/);
-  assert.match(queries, /platformPrimaryColorHex: data\.platform_primary_color_hex/);
+  assert.match(
+    queries,
+    /platform_primary_color_hex, platform_accent_color_hex/,
+  );
+  assert.match(
+    queries,
+    /platformPrimaryColorHex: data\.platform_primary_color_hex/,
+  );
   assert.match(
     actions,
     /platformPrimaryColorHex: updated\.platform_primary_color_hex as string \| null/,

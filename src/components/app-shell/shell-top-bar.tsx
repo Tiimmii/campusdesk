@@ -29,12 +29,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { getInitials } from "@/lib/utils";
+import { cn, getInitials } from "@/lib/utils";
 import {
   MobileNavSheet,
   type NavGroup,
 } from "@/components/app-shell/mobile-nav-sheet";
-import { NavSearchDialog } from "@/components/app-shell/nav-search-dialog";
+import { CommandPalette } from "@/components/app-shell/command-palette";
 import type { SwitchableTenant } from "@/lib/auth/switchable-tenants";
 
 // Story 9.2 (AC1, Resolved Decision 8): no support-ticketing system or
@@ -83,6 +83,16 @@ type ShellTopBarProps = {
   // 10 ("nothing in this story touches any Platform file"). Only TenantShell
   // passes this.
   mobileNavShowBadge?: boolean;
+  // Rework phase 1: the tenant shell has no sidebar. Its section nav sits in
+  // this bar (leadingSlot), the phone drawer covers everything below lg, the
+  // palette also searches people in that school, and the account menu
+  // carries the viewer's personal pages. Platform passes none of these and
+  // keeps its sidebar layout.
+  leadingSlot?: React.ReactNode;
+  searchTenantSlug?: string | null;
+  drawerBelow?: "md" | "lg";
+  personalLinks?: { label: string; href: string }[];
+  barStyle?: React.CSSProperties;
 };
 
 // Story 8.5: the profile affordance AC2 refers to as "the dashboard's
@@ -140,7 +150,9 @@ function ProfileMenu({
   accountHref,
   switchableTenants,
   currentTenantSlug,
+  personalLinks,
 }: {
+  personalLinks: { label: string; href: string }[];
   actorName: string | null;
   actorEmail: string | null;
   actorAvatarUrl: string | null;
@@ -204,6 +216,11 @@ function ProfileMenu({
               <DropdownMenuSeparator />
             </>
           ) : null}
+          {personalLinks.map((link) => (
+            <DropdownMenuItem asChild key={link.href}>
+              <Link href={link.href}>{link.label}</Link>
+            </DropdownMenuItem>
+          ))}
           {accountHref ? (
             <DropdownMenuItem asChild>
               <Link href={accountHref}>
@@ -244,52 +261,71 @@ export function ShellTopBar({
   mobileNavAccentTextHex = null,
   mobileNavLogoUrl = null,
   mobileNavShowBadge = false,
+  leadingSlot = null,
+  searchTenantSlug = null,
+  drawerBelow = "md",
+  personalLinks = [],
+  barStyle,
 }: ShellTopBarProps) {
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center border-b bg-background px-4 gap-3">
+      <header
+        className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background px-4"
+        style={barStyle}
+      >
         {/* Mobile hamburger — hidden on md+ (tablet/desktop both show a
             persistent sidebar now: icon-only rail at md, full at lg) */}
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden shrink-0"
+          className={cn(
+            "shrink-0",
+            drawerBelow === "lg" ? "lg:hidden" : "md:hidden",
+          )}
           aria-label="Open navigation"
           onClick={() => setSheetOpen(true)}
         >
           <MenuIcon className="size-5" />
         </Button>
 
+        {leadingSlot}
         {/* Context slot (platform badge or tenant context band) */}
-        {contextSlot ? (
+        {leadingSlot ? null : contextSlot ? (
           <div className="flex-1 min-w-0">{contextSlot}</div>
         ) : (
           <div className="flex-1" />
         )}
 
         {/* Search, support, theme toggle, profile affordance */}
-        <div className="flex items-center gap-2 shrink-0">
-          <NavSearchDialog groups={mobileNavGroups} />
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          <CommandPalette
+            groups={mobileNavGroups}
+            tenantSlug={searchTenantSlug}
+          />
           {notificationBellSlot}
           <Button
             asChild
             size="icon"
             variant="ghost"
+            className="hidden sm:inline-flex"
             aria-label="Contact support"
           >
             <a href={SUPPORT_MAILTO}>
               <LifeBuoyIcon className="size-4" />
             </a>
           </Button>
-          <ThemeToggle />
+          <div className="hidden sm:block">
+            <ThemeToggle />
+          </div>
           <ProfileMenu
             accountHref={accountHref}
             actorAvatarUrl={actorAvatarUrl}
             actorEmail={actorEmail}
             actorName={actorName}
             currentTenantSlug={currentTenantSlug}
+            personalLinks={personalLinks}
             switchableTenants={switchableTenants}
           />
         </div>

@@ -56,30 +56,24 @@ for (const source of [signInPage, recoveryPage, updatePasswordPage]) {
   );
 }
 
+// The redesign rebuilt the auth shell: a split layout with the CampusDesk
+// wordmark on the form side and a credited photo (PHOTOS.shadow,
+// public/photos/lesson-shadow.jpg) above the school-day bell list.
 for (const token of [
   "auth-experience-shell",
-  "auth-experience-card",
-  "auth-product-visual",
-  "lg:grid-cols-[minmax(380px,0.42fr)_minmax(0,0.58fr)]",
-  "CampusDesk",
+  "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]",
+  "Wordmark",
 ]) {
   assert(authShell.includes(token), `Auth shell missing token: ${token}`);
 }
 
-// Live feedback: the aside's mock "Platform access review" UI card (with its
-// "Platform access" eyebrow / "Invited access only" copy) was replaced with
-// a real photo (background_image.jpg) as the sign-in illustration. Those
-// tokens no longer exist by design - asserting for them would just be
-// testing removed content, not a regression.
 assert(
-  authShell.includes("background_image.jpg") &&
-    authShell.includes('className="h-full w-full object-cover"'),
-  "Auth shell's illustration panel should render background_image.jpg as a full-bleed cover image",
+  authShell.includes("PHOTOS.shadow") && authShell.includes("object-cover"),
+  "Auth shell's illustration panel should render the credited lesson photo as a cover image",
 );
-
 assert(
-  authShell.includes("bg-[#115E59]"),
-  "Auth shell's form-side logo badge should keep its branded background color",
+  !/\b(text|bg|border)-primary\b/.test(authShell),
+  "Auth shell must not use the tenant-overridable primary token - there is no tenant before sign-in",
 );
 // The aside no longer needs its own dark: variant - it renders a static
 // photo, not a themed color block, so there is nothing for a dark-mode
@@ -242,7 +236,8 @@ for (const forbidden of [
     authShell,
   ].join("\n");
   assert(
-    !new RegExp(forbidden, "i").test(combined),
+    // Whole words only: gsap.registerPlugin is not a registration flow.
+    !new RegExp(`\\b${forbidden}\\b`, "i").test(combined),
     `Out-of-scope auth UX term found: ${forbidden}`,
   );
 }

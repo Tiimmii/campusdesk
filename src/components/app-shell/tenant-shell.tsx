@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 import { useTheme } from "next-themes";
 
-import { TenantSidebarNav } from "@/components/app-shell/tenant-sidebar-nav";
-import { buildTenantNavGroups } from "@/components/app-shell/tenant-nav-groups";
 import {
-  TenantContextBand,
-  type TenantStatus,
-} from "@/components/app-shell/tenant-context-band";
+  buildTenantNav,
+  buildTenantNavGroups,
+} from "@/components/app-shell/tenant-nav-groups";
+import type { TenantStatus } from "@/components/app-shell/tenant-context-band";
+import { TenantTopNav } from "@/components/app-shell/tenant-top-nav";
 import { ShellTopBar } from "@/components/app-shell/shell-top-bar";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
 import {
@@ -19,7 +19,6 @@ import {
 } from "@/lib/theme/hex-to-hsl.ts";
 import { isValidHex } from "@/lib/theme/contrast";
 import { resolveFontStack } from "@/features/branding/font-stacks";
-import { getInitials } from "@/lib/utils";
 import type { SwitchableTenant } from "@/lib/auth/switchable-tenants";
 
 type TenantShellProps = {
@@ -32,7 +31,7 @@ type TenantShellProps = {
   tenantName: string;
   tenantStatus: TenantStatus;
   roleTemplateSlug: string | null;
-  // Story 9.2 (AC1): threaded straight through to TenantContextBand. Not
+  // Story 9.2 (AC1): shown in the school menu (TenantTopNav). Not
   // defaulted to {} here - every call site must make an explicit choice, so
   // a forgotten call site is a tsc error, not a silent "no scope shown" bug.
   scope: Record<string, unknown>;
@@ -70,64 +69,6 @@ type TenantShellProps = {
   children: ReactNode;
 };
 
-function TenantLogo({
-  tenantName,
-  logoUrl,
-  accentTextHex,
-}: {
-  tenantName: string;
-  logoUrl: string | null;
-  accentTextHex: string | null;
-}) {
-  // Code review fix: a broken/expired signed logoUrl previously rendered a
-  // permanently broken-image icon instead of falling back to the initials
-  // badge already used for the "no logo configured" case.
-  const [logoFailed, setLogoFailed] = useState(false);
-
-  return (
-    // Story 9.2 (AC2): md-lg is the collapsed icon-rail tablet state - the
-    // name/subtitle text block hides below lg (nowhere to put it at 68px
-    // wide), and the icon/logo centers itself instead of left-aligning
-    // against the (now absent) text.
-    <div className="flex h-14 items-center border-b border-night-rule px-4 shrink-0 gap-2.5 md:justify-center md:px-0 lg:justify-start lg:px-4">
-      {logoUrl && !logoFailed ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          alt=""
-          className="h-7 w-auto object-contain"
-          key={logoUrl}
-          onError={() => setLogoFailed(true)}
-          src={logoUrl}
-        />
-      ) : (
-        <span className="flex size-7 items-center justify-center rounded-sm bg-field text-xs font-bold text-field-ink">
-          {getInitials(tenantName)}
-        </span>
-      )}
-      <div className="min-w-0 hidden lg:block">
-        <p
-          className="font-display text-base font-extrabold leading-none truncate"
-          style={accentTextHex ? { color: accentTextHex } : undefined}
-        >
-          {tenantName}
-        </p>
-        <p
-          className={
-            accentTextHex
-              ? "text-[10px] leading-none mt-0.5"
-              : "text-xs text-night-muted leading-none mt-1"
-          }
-          style={
-            accentTextHex ? { color: accentTextHex, opacity: 0.7 } : undefined
-          }
-        >
-          CampusDesk
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export function TenantShell({
   tenantSlug,
   tenantId = null,
@@ -147,6 +88,12 @@ export function TenantShell({
   fontFamily,
   children,
 }: TenantShellProps) {
+  const nav = buildTenantNav(
+    tenantSlug,
+    activeModuleSlugs,
+    roleTemplateSlug,
+    permissionCodes,
+  );
   const mobileNavGroups = buildTenantNavGroups(
     tenantSlug,
     activeModuleSlugs,
@@ -245,36 +192,9 @@ export function TenantShell({
           ${fontStack ? `:root { --font-sans: ${fontStack}; }` : ""}
         `}</style>
       ) : null}
-      {/* Desktop sidebar. accentColorHex fills the whole rail (s12-3) - the
-          border is switched to transparent when a fill color is set so a
-          neutral gray seam doesn't visibly cut across the tenant's own
-          accent color; falls back to the normal bg-card + border-r pairing
-          (matching every other unbranded surface) when no accentColor is
-          configured. */}
-      <aside
-        data-surface="night"
-        className="hidden md:flex md:flex-col md:w-[68px] lg:w-[264px] md:shrink-0 border-r bg-night text-night-ink"
-        style={
-          accentHex
-            ? { backgroundColor: accentHex, borderColor: "transparent" }
-            : undefined
-        }
-      >
-        <TenantLogo
-          tenantName={tenantName}
-          logoUrl={logoUrl}
-          accentTextHex={accentTextHex}
-        />
-        <TenantSidebarNav
-          tenantSlug={tenantSlug}
-          activeModuleSlugs={activeModuleSlugs}
-          roleTemplateSlug={roleTemplateSlug}
-          permissionCodes={permissionCodes}
-          accentTextHex={accentTextHex}
-        />
-      </aside>
-
-      {/* Content column */}
+      {/* Rework phase 1: no sidebar. The school menu and the section nav
+          live in the top bar; the tenant's accent color (once the sidebar
+          fill) now fills that bar, with the contrast-picked text color. */}
       <div className="flex flex-1 flex-col min-w-0">
         <ShellTopBar
           accountHref={`/${tenantSlug}/account`}
@@ -292,12 +212,31 @@ export function TenantShell({
           mobileNavAccentTextHex={accentTextHex}
           mobileNavLogoUrl={logoUrl}
           mobileNavShowBadge
-          contextSlot={
-            <TenantContextBand
-              tenantName={tenantName}
-              tenantStatus={tenantStatus}
+          drawerBelow="lg"
+          searchTenantSlug={tenantSlug}
+          personalLinks={nav.personal.map(({ label, href }) => ({
+            label,
+            href,
+          }))}
+          barStyle={
+            accentHex
+              ? {
+                  backgroundColor: accentHex,
+                  borderColor: "transparent",
+                  color: accentTextHex ?? undefined,
+                }
+              : undefined
+          }
+          leadingSlot={
+            <TenantTopNav
+              accentTextHex={accentTextHex}
+              logoUrl={logoUrl}
+              nav={nav}
               roleSlug={roleTemplateSlug}
               scope={scope}
+              tenantName={tenantName}
+              tenantSlug={tenantSlug}
+              tenantStatus={tenantStatus}
             />
           }
         />

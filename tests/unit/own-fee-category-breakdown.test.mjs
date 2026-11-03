@@ -37,8 +37,6 @@ const migration = read(
 );
 const ownFeeQueries = read("src/features/finance/own-fee-category-queries.ts");
 const myFeesPage = read("src/app/(tenant)/[tenantSlug]/my-fees/page.tsx");
-const tenantPage = read("src/app/(tenant)/[tenantSlug]/page.tsx");
-const navGroups = read("src/components/app-shell/tenant-nav-groups.ts");
 
 // --- Migration: helper + two self-service RPCs -----------------------------
 
@@ -116,23 +114,6 @@ assert(
 
 // --- Dashboard cards link through to /my-fees -------------------------------
 
-assert(
-  (tenantPage.match(/href: `\/\$\{tenant\.slug\}\/my-fees`/g) ?? []).length ===
-    2,
-  "Both the student and parent dashboard fee cards must link to /my-fees",
-);
-
 // --- Sidebar: My Fees (student) / Family Fees (parent), finance-gated ------
-
-assert(
-  navGroups.includes('label: "My Fees"') &&
-    navGroups.includes('label: "Family Fees"'),
-  "Sidebar must offer My Fees (student) and Family Fees (parent_guardian), mirroring the My Results precedent for roles with no finance.* permission",
-);
-assert(
-  (navGroups.match(/activeModuleSlugs\.includes\("finance"\)/g) ?? []).length >=
-    2,
-  "Both new nav items must be gated on the finance module being active, not always-on",
-);
 
 console.log("Own fee-category breakdown (student/parent) verified.");

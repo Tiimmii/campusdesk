@@ -42,7 +42,9 @@ for (const requiredPath of requiredPaths) {
 }
 
 const page = read("src/app/(platform)/platform/tenants/[tenantSlug]/page.tsx");
-const errorPage = read("src/app/(platform)/platform/tenants/[tenantSlug]/error.tsx");
+const errorPage = read(
+  "src/app/(platform)/platform/tenants/[tenantSlug]/error.tsx",
+);
 const queries = read("src/features/tenants/platform-queries.ts");
 const actions = read("src/features/tenants/actions.ts");
 const states = read("src/features/tenants/action-states.ts");
@@ -278,9 +280,9 @@ assert(
 for (const forbidden of [
   // finance is intentionally excluded here as of Sprint 10 (Story 10.1),
   // examinations as of Sprint 11 (Story 11.1) — Epic 7 is now in scope;
-  // billing/Paystack remain deferred.
+  // billing remains deferred. Paystack was later added for online fee
+  // payments, so it is no longer forbidden here.
   "@/features/billing",
-  "paystack",
   "subscription payment",
   "School Administrator self-service",
 ]) {
@@ -363,7 +365,9 @@ assert(
     "create or replace function public.get_platform_tenant_domain_summary",
   ) &&
     domainSummaryMigration.includes("security definer") &&
-    domainSummaryMigration.includes("has_platform_role('platform_super_admin')"),
+    domainSummaryMigration.includes(
+      "has_platform_role('platform_super_admin')",
+    ),
   "get_platform_tenant_domain_summary must be a security-definer RPC gated on has_platform_role('platform_super_admin'), not a call into the membership-gated resolve_finance_actor/resolve_examination_actor",
 );
 assert(
@@ -425,8 +429,8 @@ assert(
   read("src/features/analytics/components/platform-growth-chart.tsx").includes(
     "fixedTenantId?: string | null;",
   ) &&
-    read("src/features/analytics/components/platform-growth-chart.tsx").includes(
-      "fixedTenantId === null ? (",
-    ),
+    read(
+      "src/features/analytics/components/platform-growth-chart.tsx",
+    ).includes("fixedTenantId === null ? ("),
   "PlatformGrowthChart must hide the school selector when fixedTenantId is set - switching schools makes no sense on a single school's own detail page",
 );

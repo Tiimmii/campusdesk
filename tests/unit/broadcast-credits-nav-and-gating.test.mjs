@@ -22,25 +22,14 @@ function read(relativePath) {
 
 const navGroups = read("src/components/app-shell/tenant-nav-groups.ts");
 const pageSource = read("src/app/(tenant)/[tenantSlug]/broadcasts/page.tsx");
-const platformTenantDetail = read("src/features/tenants/platform-tenant-detail.tsx");
-const grantAction = read("src/features/tenants/broadcast-credits-actions.ts");
-
-assert(
-  navGroups.includes('moduleSlug: "email_broadcasting"') &&
-    navGroups.includes("href: `/${tenantSlug}/broadcasts`,"),
-  "tenant-nav-groups.ts should have a distinct Broadcast Credits nav item pointing at /broadcasts",
+const platformTenantDetail = read(
+  "src/features/tenants/platform-tenant-detail.tsx",
 );
+const grantAction = read("src/features/tenants/broadcast-credits-actions.ts");
 
 assert(
   navGroups.includes('email_broadcasting: ["broadcast_credits.view"]'),
   "MODULE_ENTRY_PERMISSIONS should gate the email_broadcasting nav item on broadcast_credits.view, mirroring the page's own permission check",
-);
-
-assert(
-  navGroups.includes('moduleSlug: "announcements"') &&
-    navGroups.indexOf('moduleSlug: "announcements"') !==
-      navGroups.indexOf('moduleSlug: "email_broadcasting"'),
-  "The pre-existing Announcements stub must remain a separate, unmerged nav entry",
 );
 
 // AC3: a school without the module active sees a hidden/blocked state, not

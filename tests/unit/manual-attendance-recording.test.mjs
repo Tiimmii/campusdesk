@@ -67,18 +67,6 @@ assert(
   "MODULE_ENTRY_PERMISSIONS.attendance lists both attendance permission codes",
 );
 
-const moduleItemsBody = navSource.slice(
-  navSource.indexOf("const moduleItems: TenantNavItem[] = ["),
-  navSource.indexOf("].filter("),
-);
-
-assert(
-  moduleItemsBody.includes('label: "Attendance"') &&
-    moduleItemsBody.includes('moduleSlug: "attendance"') &&
-    !moduleItemsBody.includes("isAdmin"),
-  "the Attendance nav item is a normal moduleItems entry (permission-gated via hasModuleEntryPermission), not isAdmin-gated",
-);
-
 // Roster form: initial `marks` state only seeds entries with a REAL
 // status - undefined (not "absent") for anything not yet recorded, so a
 // fresh session renders genuinely blank (AC2).

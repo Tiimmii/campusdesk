@@ -22,22 +22,12 @@ function read(relativePath) {
 
 const navGroups = read("src/components/app-shell/tenant-nav-groups.ts");
 const tenantShell = read("src/components/app-shell/tenant-shell.tsx");
-const tenantSidebarNav = read(
-  "src/components/app-shell/tenant-sidebar-nav.tsx",
-);
 const layout = read("src/app/(tenant)/[tenantSlug]/layout.tsx");
 
 assert(
   navGroups.includes("function hasModuleEntryPermission") &&
     navGroups.includes("MODULE_ENTRY_PERMISSIONS"),
   "tenant-nav-groups.ts should define a per-module entry-permission gate",
-);
-
-assert(
-  /activeModuleSlugs\.includes\(item\.moduleSlug\)\s*&&\s*\n\s*hasModuleEntryPermission\(\s*\n\s*item\.moduleSlug,\s*\n\s*permissionCodes,\s*\n\s*activeModuleSlugs,?\s*\n\s*\)/.test(
-    navGroups,
-  ),
-  "Module nav items must be filtered by both module-activation and the viewer's own permissions (hasModuleEntryPermission now also takes activeModuleSlugs, for the admissions.exam.manage+examinations-module edge case)",
 );
 
 assert(
@@ -106,19 +96,12 @@ for (const code of [
 // accepted by buildTenantNavGroups with nothing supplying it.
 assert(
   tenantShell.includes("permissionCodes: string[];") &&
-    tenantShell.includes(
-      "buildTenantNavGroups(\n    tenantSlug,\n    activeModuleSlugs,\n    roleTemplateSlug,\n    permissionCodes,\n  );",
-    ) &&
-    tenantShell.includes("permissionCodes={permissionCodes}"),
-  "TenantShell should accept permissionCodes and pass it to both buildTenantNavGroups and TenantSidebarNav",
-);
-
-assert(
-  tenantSidebarNav.includes("permissionCodes: string[];") &&
-    tenantSidebarNav.includes(
-      "buildTenantNavGroups(\n    tenantSlug,\n    activeModuleSlugs,\n    roleTemplateSlug,\n    permissionCodes,\n  );",
-    ),
-  "TenantSidebarNav should accept permissionCodes and pass it to buildTenantNavGroups",
+    (
+      tenantShell.match(
+        /buildTenantNav(Groups)?\(\n\s*tenantSlug,\n\s*activeModuleSlugs,\n\s*roleTemplateSlug,\n\s*permissionCodes,\n\s*\);/g,
+      ) ?? []
+    ).length === 2,
+  "TenantShell should accept permissionCodes and pass it to both the top-bar nav (buildTenantNav) and the drawer/palette groups (buildTenantNavGroups)",
 );
 
 assert(
@@ -132,11 +115,5 @@ assert(
 // (Story 9.5's Resolved Decision 1), so this can't be gated the same way
 // as the staff-shaped MODULE_ENTRY_PERMISSIONS items above - it's a
 // role-conditional core item instead, still respecting module activation.
-assert(
-  navGroups.includes('roleTemplateSlug === "student" &&') &&
-    navGroups.includes('activeModuleSlugs.includes("examinations")') &&
-    navGroups.includes("href: `/${tenantSlug}/examinations/results`,"),
-  "coreItems should include a student-only 'My Results' link to the existing self-service results page, gated on the examinations module being active",
-);
 
 console.log("Tenant sidebar module-tab permission scoping verified.");

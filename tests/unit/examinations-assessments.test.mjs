@@ -739,7 +739,7 @@ test("Post-review follow-up: /examinations has a landing page linking to both qu
 
   const navGroups = read("src/components/app-shell/tenant-nav-groups.ts");
   assert(
-    navGroups.includes("href: `/${tenantSlug}/examinations`"),
-    "the sidebar Examinations link must resolve to a route that actually exists",
+    navGroups.includes("href: `${base}/examinations`"),
+    "the Assessments section link must resolve to a route that actually exists",
   );
 });

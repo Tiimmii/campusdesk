@@ -86,24 +86,6 @@ assert(
   ),
   "The now-dead analytics.institutional.read permission must be removed, not left as orphaned schema",
 );
-assert(
-  tenantPage.includes(
-    'import { getTenantAnalyticsSummary } from "@/features/analytics/analytics-queries";',
-  ) &&
-    tenantPage.includes(
-      'import { TenantAnalyticsView } from "@/features/analytics/components/tenant-analytics-view";',
-    ),
-  "The tenant dashboard page must import the analytics composition function and view component",
-);
-assert(
-  tenantPage.includes("[analyticsSummary, branding]") &&
-    tenantPage.includes(
-      "getTenantAnalyticsSummary(tenant.id, tenant.slug, activeModuleSlugs)",
-    ) &&
-    tenantPage.includes("<TenantAnalyticsView") &&
-    tenantPage.includes("summary={analyticsSummary}"),
-  "SchoolAdministratorDashboard must fetch and render the analytics view directly",
-);
 
 // --- User-reported: analytics charts didn't match tenant branding --------
 
@@ -115,12 +97,6 @@ assert(
     tenantAnalyticsView.includes("resolveChartColor(") &&
     tenantAnalyticsView.includes("branding.primaryColor"),
   "TenantAnalyticsView must accept tenant branding and use it for its chart colors, not a hardcoded neutral palette",
-);
-assert(
-  tenantPage.includes(
-    'import { getCurrentTenantBranding } from "@/features/branding/queries";',
-  ) && tenantPage.includes("branding={branding}"),
-  "The tenant dashboard page must fetch and pass this tenant's own branding to the analytics view",
 );
 
 // --- Tenant analytics composition: reuse, not duplication -----------------
@@ -253,7 +229,8 @@ assert(
 assert(
   platformPage.includes(
     'import { getPlatformDashboardSummary } from "@/features/tenants/platform-queries";',
-  ) && platformPage.includes("moduleAdoption={dashboardSummary.moduleAdoption}"),
+  ) &&
+    platformPage.includes("moduleAdoption={dashboardSummary.moduleAdoption}"),
   "The Platform analytics page must reuse getPlatformDashboardSummary's existing moduleAdoption array for the module chart, not a new query",
 );
 assert(

@@ -282,7 +282,8 @@ for (const file of srcFiles) {
         // invitation-service precedent exactly - claim/finalize RPCs are
         // service_role-only, called from a TS service that also invokes
         // auth.admin.inviteUserByEmail/resetPasswordForEmail.
-        relative === "src/features/platform-team/platform-invitation-service.ts" ||
+        relative ===
+          "src/features/platform-team/platform-invitation-service.ts" ||
         // Story 10.3: the background broadcast-send job has no cookie-based
         // session (Inngest runs outside any request context) - every RPC it
         // calls (mark_broadcast_sending, get_broadcast_send_payload,

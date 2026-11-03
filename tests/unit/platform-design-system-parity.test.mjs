@@ -55,8 +55,8 @@ test("public, unauthenticated request-access-form.tsx is untouched - out of scop
   const content = read("src/features/access-requests/request-access-form.tsx");
   assert.match(
     content,
-    /#115E59/,
-    "request-access-form.tsx should keep its own public-page brand colors",
+    /#15803D/,
+    "request-access-form.tsx should keep its own public-page success colors",
   );
 });
 

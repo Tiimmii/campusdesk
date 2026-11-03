@@ -144,7 +144,9 @@ test("tenant-scoped page never renders a tenant filter control (Resolved Decisio
 
 test("both nav sidebars link to the new audit routes - tenant-nav-groups.ts already had a placeholder 'Audits' item pointing at /audits, Platform sidebar gets a new one at /platform/audits", () => {
   const tenantNav = read("src/components/app-shell/tenant-nav-groups.ts");
-  assert.match(tenantNav, /href: `\/\$\{tenantSlug\}\/audits`/);
+  // Rework phase 1: hrefs are built from `base` (= `/${tenantSlug}`); the
+  // tenant link now sits in the school menu as "Activity".
+  assert.match(tenantNav, /href: `\$\{base\}\/audits`/);
 
   const platformNav = read("src/components/app-shell/platform-sidebar-nav.tsx");
   assert.match(platformNav, /href: "\/platform\/audits"/);

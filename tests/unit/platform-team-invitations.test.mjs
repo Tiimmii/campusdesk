@@ -37,11 +37,17 @@ for (const requiredPath of requiredPaths) {
   assert(existsSync(path.join(root, requiredPath)), `Missing ${requiredPath}`);
 }
 
-const migration = read("supabase/migrations/000127_platform_team_invitations.sql");
-const service = read("src/features/platform-team/platform-invitation-service.ts");
+const migration = read(
+  "supabase/migrations/000127_platform_team_invitations.sql",
+);
+const service = read(
+  "src/features/platform-team/platform-invitation-service.ts",
+);
 const actions = read("src/features/platform-team/platform-team-actions.ts");
 const queries = read("src/features/platform-team/platform-team-queries.ts");
-const table = read("src/features/platform-team/components/platform-team-table.tsx");
+const table = read(
+  "src/features/platform-team/components/platform-team-table.tsx",
+);
 const sidebar = read("src/components/app-shell/platform-sidebar-nav.tsx");
 
 // --- Migration: singleton platform tenant, no p_tenant_id param ----------
@@ -141,7 +147,9 @@ assert(
   actions.includes("export async function invitePlatformTeamMember(") &&
     actions.includes("export async function resendPlatformTeamInvitation(") &&
     actions.includes("export async function revokePlatformMembershipAccess(") &&
-    actions.includes("export async function restorePlatformMembershipAccess(") &&
+    actions.includes(
+      "export async function restorePlatformMembershipAccess(",
+    ) &&
     actions.includes("export async function removePlatformMembership("),
   "platform-team-actions.ts must export the full invite/resend/revoke/restore/remove lifecycle",
 );

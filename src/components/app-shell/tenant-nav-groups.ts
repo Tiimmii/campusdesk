@@ -1,22 +1,21 @@
 // No "use client" — pure nav data construction, safe to call from Server Components.
 import type { LucideIcon } from "lucide-react";
 import {
-  LayoutDashboard,
-  GraduationCap,
-  Palette,
-  Shield,
-  Settings,
-  Users,
-  FileText,
   Banknote,
   BookOpen,
-  Bell,
-  ClipboardCheck,
   CalendarCheck,
+  CalendarRange,
+  ClipboardCheck,
+  FileText,
   History,
+  Inbox,
   ListChecks,
   Mail,
-  Inbox,
+  Palette,
+  Settings,
+  Shield,
+  Sun,
+  Users,
 } from "lucide-react";
 
 export type TenantNavItem = {
@@ -31,22 +30,33 @@ export type TenantNavGroup = {
   items: TenantNavItem[];
 };
 
+// Rework phase 1: the sidebar of modules is replaced by a top bar. The nav
+// is split by where each entry lives in that bar, not by "core / config /
+// operations" as before:
+//   primary  - the sections in the bar itself (Today, People, Intake, ...)
+//   more     - sections behind the "More" menu (Registers, Messages)
+//   setup    - the school menu (profile, calendar, branding, roles, activity)
+//   personal - the account menu (sign-in history)
+//   hidden   - reachable from the command palette only (Approvals, which
+//              Today now surfaces item by item)
+// The permission gates are unchanged from the sidebar they replace.
+export type TenantNav = {
+  primary: TenantNavItem[];
+  more: TenantNavItem[];
+  setup: TenantNavItem[];
+  personal: TenantNavItem[];
+  hidden: TenantNavItem[];
+};
+
 const ADMIN_ROLE_SLUGS = new Set([
   "school_administrator",
   "ict_administrator",
   "platform_super_admin",
 ]);
 
-// User-reported bug: a staff member with zero Finance permissions could
-// still see "Finance" in the sidebar (only module-activation was checked),
-// landing on that route's own <TenantAccessUnavailable /> dead end when
-// clicked. Every module's own landing page already derives an "holds any
-// permission relevant to this module at all" gate independently
-// (finance/page.tsx's deriveFinanceAccess, records/admissions/examinations'
-// own page-level checks) - mirrored here exactly (same permission codes,
-// same "any" semantics) so the nav link and the page's own gate can never
-// diverge. A module the tenant hasn't activated still never shows
-// regardless of permissions (existing activeModuleSlugs filter, unchanged).
+// A section shows only when the tenant has the module on AND the viewer holds
+// at least one permission the section's own landing page accepts, so the
+// link and the page's gate never disagree.
 const MODULE_ENTRY_PERMISSIONS: Record<string, string[]> = {
   records: [
     "records.student.read",
@@ -89,9 +99,6 @@ function hasModuleEntryPermission(
   activeModuleSlugs: string[],
 ) {
   const entryPermissions = MODULE_ENTRY_PERMISSIONS[moduleSlug];
-  // A module with no known entry-permission set (e.g. Announcements, not
-  // yet built) is left ungated here by design - it never renders anyway
-  // since it's never in activeModuleSlugs today.
   if (!entryPermissions) {
     return true;
   }
@@ -99,15 +106,8 @@ function hasModuleEntryPermission(
     if (!permissionCodes.includes(code)) {
       return false;
     }
-    // Bug fix (live user follow-up, 2026-09-05): admissions.exam.manage
-    // alone isn't enough to actually use anything on the Admissions page -
-    // entrance exams are gated as their own admissions-owned concept
-    // requiring BOTH modules active (000091's resolve_admissions_exam_
-    // actor; admissions/page.tsx's own canManageExams mirrors this
-    // exactly). Without this, a role holding only that permission saw a
-    // working-looking "Admissions" nav entry in a tenant where
-    // Examinations wasn't active, but the page's own gate would have
-    // turned them away.
+    // Entrance exams need Examinations on as well (resolve_admissions_exam_
+    // actor), so this permission alone cannot open Intake without it.
     if (code === "admissions.exam.manage") {
       return activeModuleSlugs.includes("examinations");
     }
@@ -115,140 +115,143 @@ function hasModuleEntryPermission(
   });
 }
 
-export function buildTenantNavGroups(
+export function buildTenantNav(
   tenantSlug: string,
   activeModuleSlugs: string[],
   roleTemplateSlug: string | null,
   permissionCodes: string[],
-): TenantNavGroup[] {
-  const coreItems: TenantNavItem[] = [
-    { label: "Dashboard", href: `/${tenantSlug}`, icon: LayoutDashboard },
-    // User-requested: a student holds no examinations.* permission (Story
-    // 9.5's Resolved Decision 1), so the module-gated "Examinations" item
-    // above never shows for them and the dashboard's results card was the
-    // only way in - added as its own always-reachable core item instead of
-    // trying to fit the student into MODULE_ENTRY_PERMISSIONS' staff-shaped
-    // gate. Still respects module activation - no dead link if Examinations
-    // is off for this tenant.
-    //
-    // "My Assessments" (pre-exam: cards of currently-open assessments to
-    // start) and "My Results" (post-exam: published outcomes) are
-    // deliberately separate items, not tabs on one page - matches the
-    // list_student_open_assessments/list_published_assessment_results
-    // split already established one level down in the RPC layer.
-    // list_student_open_assessments already excludes access_code_only
-    // assessments (000125) - a controlled ICT-lab sitting never appears
-    // here, by design.
-    ...(roleTemplateSlug === "student" &&
-    activeModuleSlugs.includes("examinations")
-      ? [
-          {
-            label: "My Assessments",
-            href: `/${tenantSlug}/examinations/my-assessments`,
-            icon: ListChecks,
-          },
-          {
-            label: "My Results",
-            href: `/${tenantSlug}/examinations/results`,
-            icon: BookOpen,
-          },
-        ]
-      : []),
-    // User-requested: same reasoning as "My Results" above - student and
-    // parent_guardian hold no finance.* permission, so the module-gated
-    // "Finance" item below never shows for them. /my-fees is a shared
-    // route that branches its own content by role (student vs
-    // parent_guardian); only the sidebar label differs per role.
-    ...(roleTemplateSlug === "student" && activeModuleSlugs.includes("finance")
-      ? [{ label: "My Fees", href: `/${tenantSlug}/my-fees`, icon: Banknote }]
-      : []),
-    ...(roleTemplateSlug === "parent_guardian" &&
-    activeModuleSlugs.includes("finance")
-      ? [
-          {
-            label: "Family Fees",
-            href: `/${tenantSlug}/my-fees`,
-            icon: Banknote,
-          },
-        ]
-      : []),
-    // S17-7 (Story 13.7), Subtask 4.4 / Scope Decision 8 - gated on module
-    // activation only, NOT the parent_visibility_settings toggle itself
-    // (that would need tenant-nav-groups.ts's own synchronous nav-building
-    // function to perform a live DB read, out of proportion for one
-    // feature's toggle). The nav *label* is always reachable when the
-    // module is on; /my-attendance's own page is what enforces the
-    // real-time toggle and shows a NotAvailableState when it's off - this
-    // is the FIRST attendance story to touch this file, every prior one
-    // deliberately didn't (per their own Scope Decisions).
-    ...(roleTemplateSlug === "parent_guardian" &&
-    activeModuleSlugs.includes("attendance")
-      ? [
-          {
-            label: "Family Attendance",
-            href: `/${tenantSlug}/my-attendance`,
-            icon: CalendarCheck,
-          },
-        ]
-      : []),
-    // User-requested: previously only reachable from the account settings
-    // page, moved to its own sidebar-linked route - self-service for every
-    // role, with an admin-only "team login activity" section the page
-    // itself gates on audit.read (see login-history/page.tsx).
-    {
-      label: "Login History",
-      href: `/${tenantSlug}/login-history`,
-      icon: History,
-    },
-    // Story 12.5 (Unified Approvals Worklist): spans TWO modules
-    // (custom_role_templates, examinations), so it doesn't fit configItems'
-    // single isAdmin gate below (an hod holds examinations.assessment.
-    // approve but isn't in ADMIN_ROLE_SLUGS, and must still see this) or
-    // moduleItems' single-moduleSlug MODULE_ENTRY_PERMISSIONS shape -
-    // mirrors the approvals page's own exact gate (an OR across both
-    // source permissions, each independently module-checked too).
-    ...((activeModuleSlugs.includes("custom_role_templates") &&
-      permissionCodes.includes("custom_role.manage")) ||
-    (activeModuleSlugs.includes("examinations") &&
-      permissionCodes.includes("examinations.assessment.approve"))
-      ? [
-          {
-            label: "Approvals",
-            href: `/${tenantSlug}/approvals`,
-            icon: Inbox,
-          },
-        ]
-      : []),
-  ];
+): TenantNav {
+  const base = `/${tenantSlug}`;
+  const moduleOn = (slug: string) => activeModuleSlugs.includes(slug);
+  const gated = (item: TenantNavItem & { moduleSlug: string }) =>
+    moduleOn(item.moduleSlug) &&
+    hasModuleEntryPermission(
+      item.moduleSlug,
+      permissionCodes,
+      activeModuleSlugs,
+    );
+
+  const today: TenantNavItem = { label: "Today", href: base, icon: Sun };
+
+  // Students and families hold no staff permissions; their sections are
+  // their own work, not the school's modules.
+  if (roleTemplateSlug === "student") {
+    return {
+      primary: [
+        today,
+        ...(moduleOn("examinations")
+          ? [
+              {
+                label: "Assessments",
+                href: `${base}/examinations/my-assessments`,
+                icon: ListChecks,
+              },
+              {
+                label: "Results",
+                href: `${base}/examinations/results`,
+                icon: BookOpen,
+              },
+            ]
+          : []),
+        ...(moduleOn("finance")
+          ? [{ label: "Fees", href: `${base}/my-fees`, icon: Banknote }]
+          : []),
+      ],
+      more: [],
+      setup: [],
+      personal: [
+        {
+          label: "Sign-in history",
+          href: `${base}/login-history`,
+          icon: History,
+        },
+      ],
+      hidden: [],
+    };
+  }
+
+  if (roleTemplateSlug === "parent_guardian") {
+    return {
+      primary: [
+        today,
+        ...(moduleOn("finance")
+          ? [{ label: "Fees", href: `${base}/my-fees`, icon: Banknote }]
+          : []),
+        ...(moduleOn("attendance")
+          ? [
+              {
+                label: "Attendance",
+                href: `${base}/my-attendance`,
+                icon: CalendarCheck,
+              },
+            ]
+          : []),
+      ],
+      more: [],
+      setup: [],
+      personal: [
+        {
+          label: "Sign-in history",
+          href: `${base}/login-history`,
+          icon: History,
+        },
+      ],
+      hidden: [],
+    };
+  }
 
   const isAdmin =
     roleTemplateSlug !== null && ADMIN_ROLE_SLUGS.has(roleTemplateSlug);
 
-  // Bug fix (live user report, 2026-09-05): this whole group used to be
-  // gated as one unit behind bare isAdmin (role-slug), the exact same
-  // class of bug already fixed for Operations items below - a custom role
-  // holding real permissions relevant to one of these pages still never
-  // saw its nav entry. Each item now ALSO checks its own page's actual
-  // permission gate, additively (isAdmin still included, so no existing
-  // admin-role visibility regresses) - except Settings, whose own page
-  // gate (settings/page.tsx) is a literal `roleTemplateSlug ===
-  // "school_administrator"` check with no permission codes at all, so it's
-  // mirrored exactly (narrower than isAdmin) rather than widened - an
-  // ict_administrator/platform_super_admin previously saw this nav entry
-  // (isAdmin included them) but the page always turned them away.
-  const configItems: TenantNavItem[] = [
-    // Story 9.4: relocated here from the tenant root, which is now the
-    // real dashboard - Settings is configuration content (institution
-    // profile, account expectations, module/branding/permissions
-    // summaries), so it belongs in this group, not at the root.
+  const primary: TenantNavItem[] = [
+    today,
+    ...[
+      {
+        label: "People",
+        href: `${base}/records`,
+        icon: Users,
+        moduleSlug: "records",
+      },
+      {
+        label: "Intake",
+        href: `${base}/admissions`,
+        icon: FileText,
+        moduleSlug: "admissions",
+      },
+      {
+        label: "Assessments",
+        href: `${base}/examinations`,
+        icon: BookOpen,
+        moduleSlug: "examinations",
+      },
+      {
+        label: "Ledger",
+        href: `${base}/finance`,
+        icon: Banknote,
+        moduleSlug: "finance",
+      },
+    ].filter(gated),
+  ];
+
+  const more: TenantNavItem[] = [
+    {
+      label: "Registers",
+      href: `${base}/attendance`,
+      icon: CalendarCheck,
+      moduleSlug: "attendance",
+    },
+    {
+      label: "Messages",
+      href: `${base}/broadcasts`,
+      icon: Mail,
+      moduleSlug: "email_broadcasting",
+    },
+  ].filter(gated);
+
+  const setup: TenantNavItem[] = [
+    // settings/page.tsx gates on the literal school_administrator role.
     ...(roleTemplateSlug === "school_administrator"
-      ? [
-          {
-            label: "Settings",
-            href: `/${tenantSlug}/settings`,
-            icon: Settings,
-          },
-        ]
+      ? [{ label: "School profile", href: `${base}/settings`, icon: Settings }]
       : []),
     ...(isAdmin ||
     permissionCodes.some((code) =>
@@ -256,14 +259,14 @@ export function buildTenantNavGroups(
     )
       ? [
           {
-            label: "Academic Structure",
-            href: `/${tenantSlug}/academic-structure`,
-            icon: GraduationCap,
+            label: "Calendar and classes",
+            href: `${base}/academic-structure`,
+            icon: CalendarRange,
           },
         ]
       : []),
     ...(isAdmin || permissionCodes.includes("tenant_branding.manage")
-      ? [{ label: "Branding", href: `/${tenantSlug}/branding`, icon: Palette }]
+      ? [{ label: "Branding", href: `${base}/branding`, icon: Palette }]
       : []),
     ...(isAdmin ||
     permissionCodes.some((code) =>
@@ -272,100 +275,61 @@ export function buildTenantNavGroups(
         "role_template_permission.manage",
       ].includes(code),
     ) ||
-    (activeModuleSlugs.includes("custom_role_templates") &&
+    (moduleOn("custom_role_templates") &&
       permissionCodes.includes("custom_role.manage"))
       ? [
           {
-            label: "Permissions",
-            href: `/${tenantSlug}/permissions`,
+            label: "Roles and access",
+            href: `${base}/permissions`,
             icon: Shield,
           },
         ]
       : []),
+    ...(isAdmin || permissionCodes.includes("audit.read")
+      ? [{ label: "Activity", href: `${base}/audits`, icon: ClipboardCheck }]
+      : []),
   ];
 
-  const moduleItems: TenantNavItem[] = [
-    {
-      label: "Records",
-      href: `/${tenantSlug}/records`,
-      icon: Users,
-      moduleSlug: "records",
-    },
-    {
-      label: "Admissions",
-      href: `/${tenantSlug}/admissions`,
-      icon: FileText,
-      moduleSlug: "admissions",
-    },
-    {
-      label: "Finance",
-      href: `/${tenantSlug}/finance`,
-      icon: Banknote,
-      moduleSlug: "finance",
-    },
-    {
-      label: "Examinations",
-      href: `/${tenantSlug}/examinations`,
-      icon: BookOpen,
-      moduleSlug: "examinations",
-    },
-    {
-      label: "Attendance",
-      href: `/${tenantSlug}/attendance`,
-      icon: CalendarCheck,
-      moduleSlug: "attendance",
-    },
-    {
-      label: "Announcements",
-      href: `/${tenantSlug}/announcements`,
-      icon: Bell,
-      moduleSlug: "announcements",
-    },
-    // Story 10.2 (Epic 10, Email Broadcasting) - a distinct capability from
-    // the "Announcements" stub directly above (Epic 15, not yet built). Do
-    // not merge these two entries or route them through the same page.
-    {
-      label: "Broadcast Credits",
-      href: `/${tenantSlug}/broadcasts`,
-      icon: Mail,
-      moduleSlug: "email_broadcasting",
-    },
-  ].filter(
-    (item) =>
-      item.moduleSlug !== undefined &&
-      activeModuleSlugs.includes(item.moduleSlug) &&
-      hasModuleEntryPermission(
-        item.moduleSlug,
-        permissionCodes,
-        activeModuleSlugs,
-      ),
-  );
-
-  // Bug fix (live user report, 2026-09-05): audits/page.tsx's own gate is
-  // audit.read alone (an "unlocked" permission, assignable to a custom
-  // role via Epic 12) - additive to isAdmin, same reasoning as configItems
-  // above.
-  const auditItems: TenantNavItem[] =
-    isAdmin || permissionCodes.includes("audit.read")
-      ? [
-          {
-            label: "Audits",
-            href: `/${tenantSlug}/audits`,
-            icon: ClipboardCheck,
-          },
-        ]
+  // Approvals spans two modules and an HOD (not an admin) can hold one of
+  // them; the page's own gate is mirrored exactly.
+  const hidden: TenantNavItem[] =
+    (moduleOn("custom_role_templates") &&
+      permissionCodes.includes("custom_role.manage")) ||
+    (moduleOn("examinations") &&
+      permissionCodes.includes("examinations.assessment.approve"))
+      ? [{ label: "Approvals", href: `${base}/approvals`, icon: Inbox }]
       : [];
 
-  const groups: TenantNavGroup[] = [{ items: coreItems }];
+  return {
+    primary,
+    more,
+    setup,
+    personal: [
+      {
+        label: "Sign-in history",
+        href: `${base}/login-history`,
+        icon: History,
+      },
+    ],
+    hidden,
+  };
+}
 
-  if (configItems.length > 0) {
-    groups.push({ label: "Configuration", items: configItems });
-  }
-
-  const operationalItems = [...moduleItems, ...auditItems];
-  if (operationalItems.length > 0) {
-    groups.push({ label: "Operations", items: operationalItems });
-  }
-
+// Flattened for the phone drawer and the command palette.
+export function buildTenantNavGroups(
+  tenantSlug: string,
+  activeModuleSlugs: string[],
+  roleTemplateSlug: string | null,
+  permissionCodes: string[],
+): TenantNavGroup[] {
+  const nav = buildTenantNav(
+    tenantSlug,
+    activeModuleSlugs,
+    roleTemplateSlug,
+    permissionCodes,
+  );
+  const groups: TenantNavGroup[] = [{ items: [...nav.primary, ...nav.more] }];
+  if (nav.setup.length > 0) groups.push({ label: "Setup", items: nav.setup });
+  groups.push({ label: "You", items: [...nav.personal, ...nav.hidden] });
   return groups;
 }

@@ -107,13 +107,16 @@ const OUT_OF_SCOPE_FILES_KEEP_HEX = {
   "src/features/auth/components/auth-shell.tsx": "#D97706",
 };
 
+// The redesign moved auth-shell.tsx from its hardcoded amber to the
+// CampusDesk identity tokens (paper/ink/field). What this guarded still
+// holds: a pre-auth page never reads the tenant-overridable primary token.
 test("pre-auth pages are explicitly untouched - no tenant context exists there (Resolved Decision 3)", () => {
-  for (const [file, hex] of Object.entries(OUT_OF_SCOPE_FILES_KEEP_HEX)) {
+  for (const file of Object.keys(OUT_OF_SCOPE_FILES_KEEP_HEX)) {
     const content = read(file);
-    assert.match(
+    assert.doesNotMatch(
       content,
-      new RegExp(`\\[${hex}\\]`),
-      `${file} should still use its original hardcoded ${hex} - it is explicitly out of scope for this story`,
+      /\b(text|bg|border|ring)-primary\b/,
+      `${file} must not use the tenant-overridable primary token - no tenant context exists before sign-in`,
     );
   }
 });

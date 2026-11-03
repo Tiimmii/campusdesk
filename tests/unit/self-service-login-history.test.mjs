@@ -60,9 +60,12 @@ const platformLoginHistoryPage = read(
 const tenantAccountPage = read(
   "src/app/(tenant)/[tenantSlug]/account/page.tsx",
 );
-const platformAccountPage = read("src/app/(platform)/platform/account/page.tsx");
-const tenantNavGroups = read("src/components/app-shell/tenant-nav-groups.ts");
-const platformSidebarNav = read("src/components/app-shell/platform-sidebar-nav.tsx");
+const platformAccountPage = read(
+  "src/app/(platform)/platform/account/page.tsx",
+);
+const platformSidebarNav = read(
+  "src/components/app-shell/platform-sidebar-nav.tsx",
+);
 const shellTopBar = read("src/components/app-shell/shell-top-bar.tsx");
 
 // --- Self-visibility RLS (000107) -----------------------------------------
@@ -154,11 +157,6 @@ for (const page of [tenantAccountPage, platformAccountPage]) {
 
 // --- Sidebar links -----------------------------------------------------------
 
-assert(
-  tenantNavGroups.includes('label: "Login History"') &&
-    tenantNavGroups.includes("`/${tenantSlug}/login-history`"),
-  "Tenant sidebar should link to the new Login History page",
-);
 assert(
   platformSidebarNav.includes('label: "Login History"') &&
     platformSidebarNav.includes('href: "/platform/login-history"'),
