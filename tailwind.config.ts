@@ -12,6 +12,26 @@ export default {
   theme: {
     extend: {
       colors: {
+        paper: {
+          DEFAULT: "var(--color-paper)",
+          2: "var(--color-paper-2)",
+          3: "var(--color-paper-3)",
+        },
+        ink: {
+          DEFAULT: "var(--color-ink)",
+          2: "var(--color-ink-2)",
+          muted: "var(--color-muted)",
+        },
+        field: { DEFAULT: "var(--color-field)", ink: "var(--color-field-ink)" },
+        night: {
+          DEFAULT: "var(--color-night)",
+          2: "var(--color-night-2)",
+          rule: "var(--color-night-rule)",
+          ink: "var(--color-night-ink)",
+          muted: "var(--color-night-muted)",
+        },
+        rule: "var(--color-rule)",
+        pen: "var(--color-pen)",
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -64,6 +84,25 @@ export default {
           "4": "hsl(var(--chart-4))",
           "5": "hsl(var(--chart-5))",
         },
+      },
+      fontFamily: {
+        sans: "var(--font-sans)",
+        display: "var(--font-display-stack)",
+        figure: "var(--font-figure-stack)",
+      },
+      keyframes: {
+        "accordion-down": {
+          from: { height: "0" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        "accordion-up": {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0" },
+        },
+      },
+      animation: {
+        "accordion-down": "accordion-down 0.22s ease-out",
+        "accordion-up": "accordion-up 0.18s ease-out",
       },
       borderRadius: {
         lg: "var(--radius)",

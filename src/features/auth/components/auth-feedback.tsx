@@ -12,10 +12,10 @@ export function AuthFeedback({ children, tone }: AuthFeedbackProps) {
   return (
     <FeedbackMessage
       className={cn(
-        "rounded-lg px-4 py-3 shadow-sm",
+        "rounded-none px-4 py-3",
         tone === "error"
           ? "auth-feedback-error border-destructive/35 bg-destructive/10 text-destructive"
-          : "auth-feedback-success border-[#115E59]/20 bg-[#115E59]/10 text-[#115E59] dark:border-[#D97706]/35 dark:bg-[#D97706]/15 dark:text-[#FBBF24]",
+          : "auth-feedback-success border-ink/25 bg-field text-field-ink",
         tone === "neutral" &&
           "border-input bg-muted/40 text-muted-foreground dark:bg-muted/30",
       )}

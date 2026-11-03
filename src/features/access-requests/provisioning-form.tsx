@@ -114,7 +114,7 @@ export function AccessRequestProvisioningForm({
       <input name="confirmation" type="hidden" value="provision" />
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           School provisioning
         </p>
         <h2 className="text-xl font-semibold">Create school</h2>

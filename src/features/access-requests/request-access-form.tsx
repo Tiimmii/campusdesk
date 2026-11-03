@@ -343,7 +343,7 @@ export function RequestAccessForm() {
       </div>
 
       <Button
-        className="w-full bg-[#115E59] text-white hover:bg-[#0F4F4B] sm:w-auto"
+        className="w-full sm:w-auto"
         disabled={isSubmitting}
         type="submit"
       >

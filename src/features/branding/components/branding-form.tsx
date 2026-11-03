@@ -334,7 +334,7 @@ export function BrandingForm({
     <div className="space-y-5">
       <div className="space-y-4 rounded-lg border p-5">
         <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+          <p className="text-sm font-semibold tracking-normal text-primary">
             Branding
           </p>
           <h2 className="text-xl font-semibold">School logo and theme</h2>
@@ -474,7 +474,7 @@ export function BrandingForm({
           {/* Live preview — shown only when accent color is set, valid, and WCAG-accessible */}
           {showPreview ? (
             <div className="space-y-2">
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+              <p className="text-xs font-medium text-muted-foreground tracking-wide">
                 Preview
               </p>
               <BrandingPreview

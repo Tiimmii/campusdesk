@@ -98,7 +98,7 @@ async function ExaminationsPageContent({
       >
         <div className="space-y-2">
           <p
-            className="text-sm font-semibold uppercase tracking-normal text-primary"
+            className="text-sm font-semibold tracking-normal text-primary"
             style={
               branding.primaryColor
                 ? { color: branding.primaryColor }

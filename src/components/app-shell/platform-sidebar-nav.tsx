@@ -97,15 +97,17 @@ export function PlatformSidebarNav({
             title={item.label}
             aria-label={item.label}
             className={cn(
-              "flex items-center gap-3 rounded-md py-2 text-sm font-medium transition-colors mb-0.5",
+              "flex items-center gap-3 rounded-sm py-2 text-sm font-medium transition-colors duration-150 mb-0.5",
               "md:justify-center md:px-2 lg:justify-start lg:px-3",
               active
-                ? "bg-primary text-primary-foreground"
+                ? accentTextHex
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-field text-field-ink"
                 : accentTextHex === READABLE_WHITE
                   ? "hover:bg-white/10"
                   : accentTextHex
                     ? "hover:bg-black/5"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                    : "text-night-muted hover:bg-night-2 hover:text-night-ink",
             )}
             style={
               !active && accentTextHex ? { color: accentTextHex } : undefined

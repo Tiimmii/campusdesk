@@ -88,10 +88,10 @@ export function CustomRolePendingList({
               ) : null}
             </div>
             <div className="flex items-center gap-3">
-              <Badge className="uppercase tracking-normal" variant="outline">
+              <Badge className="tracking-normal" variant="outline">
                 {ACTION_LABELS[request.action] ?? request.action}
               </Badge>
-              <Badge className="uppercase tracking-normal" variant="muted">
+              <Badge className="tracking-normal" variant="muted">
                 Pending
               </Badge>
               {isOwnProposal ? (

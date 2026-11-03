@@ -89,7 +89,7 @@ function TenantLogo({
     // name/subtitle text block hides below lg (nowhere to put it at 68px
     // wide), and the icon/logo centers itself instead of left-aligning
     // against the (now absent) text.
-    <div className="flex h-14 items-center border-b px-4 shrink-0 gap-2.5 md:justify-center md:px-0 lg:justify-start lg:px-4">
+    <div className="flex h-14 items-center border-b border-night-rule px-4 shrink-0 gap-2.5 md:justify-center md:px-0 lg:justify-start lg:px-4">
       {logoUrl && !logoFailed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -100,13 +100,13 @@ function TenantLogo({
           src={logoUrl}
         />
       ) : (
-        <span className="flex size-7 items-center justify-center rounded-md bg-primary text-xs font-bold text-primary-foreground shadow-sm">
+        <span className="flex size-7 items-center justify-center rounded-sm bg-field text-xs font-bold text-field-ink">
           {getInitials(tenantName)}
         </span>
       )}
       <div className="min-w-0 hidden lg:block">
         <p
-          className="text-sm font-semibold leading-none truncate"
+          className="font-display text-base font-extrabold leading-none truncate"
           style={accentTextHex ? { color: accentTextHex } : undefined}
         >
           {tenantName}
@@ -115,7 +115,7 @@ function TenantLogo({
           className={
             accentTextHex
               ? "text-[10px] leading-none mt-0.5"
-              : "text-[10px] text-muted-foreground leading-none mt-0.5"
+              : "text-xs text-night-muted leading-none mt-1"
           }
           style={
             accentTextHex ? { color: accentTextHex, opacity: 0.7 } : undefined
@@ -252,7 +252,8 @@ export function TenantShell({
           (matching every other unbranded surface) when no accentColor is
           configured. */}
       <aside
-        className="hidden md:flex md:flex-col md:w-[68px] lg:w-[280px] md:shrink-0 border-r bg-card"
+        data-surface="night"
+        className="hidden md:flex md:flex-col md:w-[68px] lg:w-[264px] md:shrink-0 border-r bg-night text-night-ink"
         style={
           accentHex
             ? { backgroundColor: accentHex, borderColor: "transparent" }

@@ -109,7 +109,7 @@ export function FinanceWorkspace({
         >
           ← Finance
         </Link>
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Finance
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">

@@ -39,7 +39,7 @@ async function SignInForm({ searchParams }: PageProps) {
       eyebrow="CampusDesk access"
       footer={
         <Link
-          className="font-medium text-[#115E59] underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-[#FBBF24]"
+          className="font-medium text-foreground underline decoration-primary/40 underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           href="/recovery"
         >
           Forgot your password?

@@ -116,7 +116,7 @@ export function AttendanceStudentReportTable({
 
       <div className="overflow-x-auto rounded-md border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/40 text-left text-xs tracking-wide text-muted-foreground">
             <tr>
               <th className="px-3 py-2">Student</th>
               <th className="px-3 py-2">Class</th>

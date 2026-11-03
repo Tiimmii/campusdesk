@@ -13,6 +13,15 @@ A multi-tenant school management platform: one deployment serves many schools, e
 - **Communication**: broadcasts, notifications, branded transactional email.
 - **Auditability**: scoped audit logs across the platform.
 
+## Design
+
+The interface is built around one idea: the school day as a bell timetable.
+
+- **Landing** (`src/app/page.tsx`, `src/components/landing/`): a highlighter-yellow hero with a hoverable timetable, a pinned "day" section where scrolling moves a clock through six modules (GSAP ScrollTrigger), a per-school branding switcher, a try-it exam autosave demo, and a role accordion. All people, schools and amounts shown are samples.
+- **Tokens** (`src/app/globals.css`): ink navy, paper, one highlighter accent. Display face Rethink Sans, body Onest, figures Geist Mono, all through `next/font`.
+- **App shell**: ink rail with a highlighter active state, ruled dashboard metrics, square-cornered controls. Tenant branding overrides still apply on top.
+- **Auth and request-access** share the timetable motif.
+
 ## Stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui · Supabase (Postgres, Auth, RLS, Edge Functions) · Inngest · Resend · Paystack

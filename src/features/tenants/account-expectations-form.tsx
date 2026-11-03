@@ -117,7 +117,7 @@ export function AccountExpectationsForm({
       className="space-y-5 rounded-lg border p-5"
     >
       <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Account expectations
         </p>
         <h2 className="text-xl font-semibold" id="account-expectations-heading">

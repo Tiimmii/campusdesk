@@ -93,7 +93,7 @@ async function FinancePageContent({
         style={fontStack ? { fontFamily: fontStack } : undefined}
       >
         <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+          <p className="text-sm font-semibold tracking-normal text-primary">
             Finance
           </p>
           <h1 className="text-3xl font-semibold tracking-normal">Finance</h1>

@@ -54,7 +54,7 @@ export function AdmissionsExamEntryForm({
         ) : null}
         <div className="space-y-2 text-center">
           <p
-            className="text-sm font-semibold uppercase tracking-normal text-primary"
+            className="text-sm font-semibold tracking-normal text-primary"
             style={primaryColor ? { color: primaryColor } : undefined}
           >
             Admissions assessment

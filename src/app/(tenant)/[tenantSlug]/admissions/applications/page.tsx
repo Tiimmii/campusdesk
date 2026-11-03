@@ -26,7 +26,7 @@ function State({
 }) {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         {eyebrow}
       </p>
       <h1 className="text-3xl font-semibold">{title}</h1>
@@ -109,7 +109,7 @@ async function Content({
   if (!selectedPeriod)
     return (
       <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
           Admissions
         </p>
         <h1 className="text-3xl font-semibold">
@@ -145,9 +145,7 @@ async function Content({
     <section className="mx-auto w-full max-w-7xl space-y-8 px-6 py-10 lg:px-8">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase text-primary">
-            Admissions
-          </p>
+          <p className="text-sm font-semibold text-primary">Admissions</p>
           <h1 className="text-3xl font-semibold">Applications review</h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Review submitted application data, completeness, eligibility,

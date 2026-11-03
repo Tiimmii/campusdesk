@@ -133,7 +133,7 @@ function UnauthenticatedLanding({
     <ExamPageShell branding={branding}>
       <div className="space-y-2 text-center">
         <p
-          className="text-sm font-semibold uppercase tracking-normal text-primary"
+          className="text-sm font-semibold tracking-normal text-primary"
           style={primaryColor ? { color: primaryColor } : undefined}
         >
           Examinations
@@ -174,7 +174,7 @@ function UnauthenticatedLanding({
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-normal text-muted-foreground">
+        <p className="text-xs font-semibold tracking-normal text-muted-foreground">
           Today&apos;s assessments
         </p>
         <OpenExamsList openAssessments={openAssessments} />
@@ -199,7 +199,7 @@ function AuthenticatedLanding({
     <ExamPageShell branding={branding}>
       <div className="space-y-2 text-center">
         <p
-          className="text-sm font-semibold uppercase tracking-normal text-primary"
+          className="text-sm font-semibold tracking-normal text-primary"
           style={primaryColor ? { color: primaryColor } : undefined}
         >
           Examinations
@@ -242,7 +242,7 @@ function AuthenticatedLanding({
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-normal text-muted-foreground">
+        <p className="text-xs font-semibold tracking-normal text-muted-foreground">
           Today&apos;s assessments at this school
         </p>
         <OpenExamsList openAssessments={openAssessments} />

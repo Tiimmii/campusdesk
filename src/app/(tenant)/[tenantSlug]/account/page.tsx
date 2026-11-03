@@ -13,7 +13,7 @@ function AccountFallback() {
 function TenantAccessUnavailable() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Access unavailable
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
@@ -57,7 +57,7 @@ async function AccountPageContent({
   return (
     <section className="mx-auto w-full max-w-3xl space-y-8 px-6 py-10 lg:px-8">
       <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Account
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">

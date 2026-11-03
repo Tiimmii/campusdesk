@@ -23,7 +23,7 @@ function MyAssessmentsFallback() {
 function AssessmentsUnavailableState() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Not available
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
@@ -91,7 +91,7 @@ async function MyAssessmentsPageContent({
         >
           ← Back to dashboard
         </Link>
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Examinations
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">

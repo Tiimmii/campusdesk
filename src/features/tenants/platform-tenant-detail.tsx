@@ -570,7 +570,7 @@ function ModuleControl({
             {module.description ?? "No module description is available."}
           </p>
         </div>
-        <div className="text-left text-xs uppercase tracking-normal text-muted-foreground sm:text-right">
+        <div className="text-left text-xs tracking-normal text-muted-foreground sm:text-right">
           {module.category}
         </div>
       </div>
@@ -594,8 +594,8 @@ function ModuleControl({
           not grant or revoke role permissions.
         </p>
         <p className="text-muted-foreground">
-          Audit consequence: Platform records the actor, school, module, previous
-          state, and new state when this change is saved.
+          Audit consequence: Platform records the actor, school, module,
+          previous state, and new state when this change is saved.
         </p>
         <label className="flex items-start gap-2 text-sm font-medium">
           <input
@@ -859,7 +859,9 @@ export function PlatformTenantDetail({
   branding,
 }: {
   tenant: TenantDetail;
-  analyticsSummary: Awaited<ReturnType<typeof getPlatformTenantAnalyticsSummary>>;
+  analyticsSummary: Awaited<
+    ReturnType<typeof getPlatformTenantAnalyticsSummary>
+  >;
   growthPoints: RecordGrowthPoint[];
   branding: CurrentTenantBranding;
 }) {
@@ -871,7 +873,7 @@ export function PlatformTenantDetail({
             <Link href="/platform/access-requests">Back to Platform</Link>
           </Button>
           <div className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+            <p className="text-sm font-semibold tracking-normal text-primary">
               Platform school detail
             </p>
             <h1 className="text-3xl font-semibold tracking-normal">
@@ -961,8 +963,8 @@ export function PlatformTenantDetail({
         </h2>
         <p className="max-w-3xl text-sm leading-6 text-muted-foreground">
           {tenant.displayName}&apos;s own record growth, finance, and
-          examinations data - view-only from Platform, resolved directly for this
-          school.
+          examinations data - view-only from Platform, resolved directly for
+          this school.
         </p>
         <PlatformGrowthChart
           fixedTenantId={tenant.id}

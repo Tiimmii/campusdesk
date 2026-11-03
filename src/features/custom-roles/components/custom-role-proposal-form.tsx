@@ -180,7 +180,7 @@ export function CustomRoleProposalForm({
         <div className="grid max-h-80 gap-4 overflow-y-auto rounded-lg border p-3">
           {groupPermissionsByModule(permissionCatalog).map((group) => (
             <div key={group.moduleName}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">
                 {group.moduleName}
               </p>
               <ul className="grid gap-2">
@@ -201,7 +201,7 @@ export function CustomRoleProposalForm({
                       {permission.sensitivity === "critical" ||
                       permission.sensitivity === "sensitive" ? (
                         <Badge
-                          className="align-middle uppercase tracking-normal"
+                          className="align-middle tracking-normal"
                           variant={
                             permission.sensitivity === "critical"
                               ? "destructive"

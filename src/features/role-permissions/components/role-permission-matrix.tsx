@@ -149,7 +149,7 @@ function RoleTemplatePermissionToggle({
           <p className="text-xs text-muted-foreground">{row.description}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-xs font-semibold uppercase tracking-normal text-muted-foreground">
+          <span className="text-xs font-semibold tracking-normal text-muted-foreground">
             {row.effectiveGranted ? "Enabled" : "Disabled"}
           </span>
           {canManage ? (
@@ -327,7 +327,7 @@ export function RoleTemplatePermissionMatrix({
         <div className="grid gap-5">
           {groupRowsByModule(activeGroup.rows).map((group) => (
             <div key={group.moduleName}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground">
                 {group.moduleName}
               </p>
               <ul className="grid gap-3">
@@ -348,7 +348,7 @@ export function RoleTemplatePermissionMatrix({
                           {lockedExplanation(row)}
                         </p>
                       </div>
-                      <span className="text-xs font-semibold uppercase tracking-normal text-muted-foreground">
+                      <span className="text-xs font-semibold tracking-normal text-muted-foreground">
                         {row.effectiveGranted ? "Enabled" : "Disabled"} · Locked
                       </span>
                     </li>

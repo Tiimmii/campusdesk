@@ -102,7 +102,8 @@ export function AccountSettingsForm({
           t.accentColor === (profile.platformAccentColorHex ?? "") &&
           t.primaryColor === (profile.platformPrimaryColorHex ?? "") &&
           t.highlightColor === (profile.platformHighlightColorHex ?? "") &&
-          t.notificationColor === (profile.platformNotificationColorHex ?? "") &&
+          t.notificationColor ===
+            (profile.platformNotificationColorHex ?? "") &&
           t.fontFamily === safeFont(profile.platformFontFamily),
       )?.id ?? null,
   );
@@ -487,11 +488,12 @@ export function AccountSettingsForm({
               <div className="space-y-1">
                 <h2 className="text-lg font-semibold">Personal branding</h2>
                 <p className="text-sm text-muted-foreground">
-                  Platform isn&apos;t scoped to any single school, so there&apos;s
-                  no tenant to inherit colors from - pick a preset school theme
-                  (applies the same coordinated colors and font a school would
-                  get) or dial in a fully custom combination. This is just your
-                  own view of the platform - other Platform users are unaffected.
+                  Platform isn&apos;t scoped to any single school, so
+                  there&apos;s no tenant to inherit colors from - pick a preset
+                  school theme (applies the same coordinated colors and font a
+                  school would get) or dial in a fully custom combination. This
+                  is just your own view of the platform - other Platform users
+                  are unaffected.
                 </p>
               </div>
 
@@ -586,7 +588,7 @@ export function AccountSettingsForm({
 
               {showPersonalPreview ? (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  <p className="text-xs font-medium tracking-wide text-muted-foreground">
                     Preview
                   </p>
                   <BrandingPreview

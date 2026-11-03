@@ -90,7 +90,7 @@ async function PublicAdmissionPeriodPortalContent({
                   CampusDesk-teal behavior when a tenant has no primaryColor
                   configured. */}
               <p
-                className="text-sm font-semibold uppercase tracking-normal text-primary"
+                className="text-sm font-semibold tracking-normal text-primary"
                 style={primaryColor ? { color: primaryColor } : undefined}
               >
                 Admissions
@@ -104,7 +104,7 @@ async function PublicAdmissionPeriodPortalContent({
                   Application window: {formatDate(period.opensAt)} –{" "}
                   {formatDate(period.closesAt)}
                 </p>
-                <p className="mt-1 text-[#115E59] dark:text-[#FBBF24]">
+                <p className="mt-1 text-foreground underline decoration-primary/40">
                   Current accepting state: accepting applications.
                 </p>
               </div>
@@ -124,7 +124,7 @@ async function PublicAdmissionPeriodPortalContent({
             </div>
 
             <Link
-              className="inline-flex rounded-md text-sm font-medium text-[#115E59] underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring dark:text-[#FBBF24]"
+              className="inline-flex rounded-md text-sm font-medium text-foreground underline decoration-primary/40 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
               href="/"
             >
               Back to CampusDesk

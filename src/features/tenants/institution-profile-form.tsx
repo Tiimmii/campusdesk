@@ -128,7 +128,7 @@ export function InstitutionProfileForm({
       <input name="tenantSlug" type="hidden" value={settings.slug} />
 
       <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Institution profile
         </p>
         <h2 className="text-xl font-semibold">Configure institution model</h2>
@@ -235,7 +235,7 @@ export function InstitutionProfileForm({
         <label className="grid gap-1 text-sm font-medium">
           Country code
           <input
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm uppercase outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             maxLength={2}
             name="countryCode"
             onChange={(e) => setCountryCode(e.target.value)}

@@ -108,17 +108,20 @@ export function DashboardCard({
     // square-vs-rounded corner pixels are very marginally less precise
     // while loading, an acceptable trade for not clipping keyboard focus
     // indicators).
-    <Card className={cn("relative", className)}>
+    <Card
+      className={cn(
+        "relative gap-3 rounded-none border-0 border-t-2 border-foreground bg-transparent py-4",
+        className,
+      )}
+    >
       <CardHeader>
-        <CardTitle className="text-sm font-medium text-muted-foreground">
-          {title}
-        </CardTitle>
+        <CardTitle className="text-base font-semibold">{title}</CardTitle>
       </CardHeader>
       {/* Review fix: inert while loading, so the action link underneath the
           overlay can't be focused/activated by keyboard or announced by
           assistive tech while its data may be stale/mid-refresh. */}
       <CardContent className="min-h-[104px] space-y-2" inert={isLoading}>
-        <p className="text-2xl font-semibold motion-reduce:transition-none">
+        <p className="font-display text-5xl font-extrabold leading-none tracking-[-0.03em] tabular-nums motion-reduce:transition-none">
           {value}
         </p>
         {/* Review fix: scope/freshness/moduleStateNotice use != null, not a
@@ -132,7 +135,7 @@ export function DashboardCard({
         ) : null}
         {action ? <DashboardCardActionSlot action={action} /> : null}
         {moduleStateNotice != null ? (
-          <div className="mt-2 rounded-md border border-dashed bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          <div className="mt-2 rounded-sm border border-dashed bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
             {moduleStateNotice}
           </div>
         ) : null}

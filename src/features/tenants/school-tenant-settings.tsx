@@ -66,7 +66,7 @@ function ModuleList({
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
               <h3 className="text-sm font-semibold">{module.displayName}</h3>
-              <p className="text-xs uppercase tracking-normal text-muted-foreground">
+              <p className="text-xs tracking-normal text-muted-foreground">
                 {module.category}
               </p>
             </div>
@@ -91,7 +91,7 @@ export function SchoolTenantSettings({
       <header className="flex flex-col gap-4 border-b pb-6 md:flex-row md:items-start md:justify-between">
         <div className="space-y-3">
           <div className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+            <p className="text-sm font-semibold tracking-normal text-primary">
               School settings
             </p>
             <h1 className="text-3xl font-semibold tracking-normal">

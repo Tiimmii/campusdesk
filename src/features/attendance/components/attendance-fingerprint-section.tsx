@@ -13,7 +13,7 @@ export function AttendanceFingerprintSection() {
     <div className="space-y-1 rounded-lg border bg-card p-4">
       <p className="text-sm font-medium">
         Fingerprint enrollment{" "}
-        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-muted-foreground">
           Coming soon
         </span>
       </p>

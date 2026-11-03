@@ -13,7 +13,7 @@ function LoadingShell({
 }) {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-6xl flex-col justify-center gap-6 px-6 py-16">
-      <div className="flex items-center gap-2 text-sm font-medium uppercase tracking-normal text-muted-foreground">
+      <div className="flex items-center gap-2 text-sm font-medium tracking-normal text-muted-foreground">
         <Spinner className="size-3" label={label} />
         <span role="status">{label}</span>
       </div>
@@ -56,7 +56,7 @@ function AccessCheckLoadingState({
   return (
     <LoadingShell label="Verifying access">
       <div className="max-w-xl space-y-4">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
           {eyebrow}
         </p>
         <Skeleton className="h-10 w-full max-w-md" />
@@ -71,7 +71,7 @@ function PlatformDashboardLoadingState() {
   return (
     <LoadingShell label="Preparing Platform workspace">
       <div className="max-w-xl space-y-4">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
           Platform
         </p>
         <Skeleton className="h-10 w-full max-w-md" />
@@ -115,7 +115,7 @@ function DetailPageLoadingState({
         <div className="flex flex-col gap-4 border-b pb-6 md:flex-row md:items-start md:justify-between">
           <div className="space-y-3">
             <Skeleton className="h-5 w-32" />
-            <p className="text-sm font-medium uppercase tracking-normal text-primary">
+            <p className="text-sm font-medium tracking-normal text-primary">
               {eyebrow}
             </p>
             <Skeleton className="h-10 w-full max-w-lg" />

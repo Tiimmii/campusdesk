@@ -31,7 +31,7 @@ function coerceTenantStatus(status: string): TenantStatus {
 function TenantAccessDenied() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Access unavailable
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
@@ -48,15 +48,15 @@ function TenantAccessDenied() {
 function TenantSuspendedNotice() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Workspace suspended
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
         This school workspace is suspended.
       </h1>
       <p className="text-sm leading-6 text-muted-foreground">
-        Protected school operations are unavailable until Platform reactivates this
-        workspace. Contact your Platform administrator for assistance.
+        Protected school operations are unavailable until Platform reactivates
+        this workspace. Contact your Platform administrator for assistance.
       </p>
     </section>
   );
@@ -65,15 +65,15 @@ function TenantSuspendedNotice() {
 function TenantArchivedNotice() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Workspace archived
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
         This school workspace is archived.
       </h1>
       <p className="text-sm leading-6 text-muted-foreground">
-        This workspace is no longer active. Contact your Platform administrator for
-        assistance.
+        This workspace is no longer active. Contact your Platform administrator
+        for assistance.
       </p>
     </section>
   );

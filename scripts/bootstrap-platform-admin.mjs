@@ -277,27 +277,46 @@ async function ensurePlatformMembership(
   roleTemplate,
   email,
 ) {
-  const { data, error } = await supabase
+  // The unique index on (tenant_id, user_profile_id, role_template_id) is
+  // partial (WHERE deleted_at IS NULL), which PostgREST's onConflict cannot
+  // target, so look the row up first and insert only when it is missing.
+  const columns = "id, status, tenant_id, user_profile_id, role_template_id";
+  const membershipValues = {
+    tenant_id: tenant.id,
+    user_profile_id: profile.id,
+    role_template_id: roleTemplate.id,
+    status: "active",
+    invitation_email: email,
+    invitation_status: "accepted",
+    activated_at: new Date().toISOString(),
+    scope: {},
+    metadata: {
+      platform_admin_bootstrap: true,
+      bootstrap_environment: bootstrapEnvironment(),
+    },
+  };
+
+  const existing = await supabase
     .from("memberships")
-    .upsert(
-      {
-        tenant_id: tenant.id,
-        user_profile_id: profile.id,
-        role_template_id: roleTemplate.id,
-        status: "active",
-        invitation_email: email,
-        invitation_status: "accepted",
-        activated_at: new Date().toISOString(),
-        scope: {},
-        metadata: {
-          platform_admin_bootstrap: true,
-          bootstrap_environment: bootstrapEnvironment(),
-        },
-      },
-      { onConflict: "tenant_id,user_profile_id,role_template_id" },
-    )
-    .select("id, status, tenant_id, user_profile_id, role_template_id")
-    .single();
+    .select(columns)
+    .eq("tenant_id", tenant.id)
+    .eq("user_profile_id", profile.id)
+    .eq("role_template_id", roleTemplate.id)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  const { data, error } = existing.data
+    ? await supabase
+        .from("memberships")
+        .update(membershipValues)
+        .eq("id", existing.data.id)
+        .select(columns)
+        .single()
+    : await supabase
+        .from("memberships")
+        .insert(membershipValues)
+        .select(columns)
+        .single();
 
   if (error || !data) {
     throw new Error(`Unable to upsert Platform membership: ${error?.message}`);

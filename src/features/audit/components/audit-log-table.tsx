@@ -98,7 +98,7 @@ function ChangesDialog({ entry }: { entry: AuditLogEntry }) {
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground">
               Previous
             </p>
             <pre className="max-h-[60vh] overflow-auto rounded-md border bg-muted/40 p-3 text-xs whitespace-pre-wrap break-words">
@@ -108,7 +108,7 @@ function ChangesDialog({ entry }: { entry: AuditLogEntry }) {
             </pre>
           </div>
           <div>
-            <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <p className="mb-1.5 text-xs font-medium tracking-wide text-muted-foreground">
               New
             </p>
             <pre className="max-h-[60vh] overflow-auto rounded-md border bg-muted/40 p-3 text-xs whitespace-pre-wrap break-words">

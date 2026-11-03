@@ -1,9 +1,31 @@
 import type { Metadata } from "next";
+import { Geist_Mono, Onest, Rethink_Sans } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemedTopLoader } from "@/components/themed-top-loader";
 import { AuthHashRedirect } from "@/features/auth/components/auth-hash-redirect";
+
+const display = Rethink_Sans({
+  subsets: ["latin"],
+  weight: ["400", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const body = Onest({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const figure = Geist_Mono({
+  subsets: ["latin"],
+  weight: ["500"],
+  variable: "--font-figure",
+  display: "swap",
+});
 
 function getMetadataBaseUrl() {
   const configuredUrl =
@@ -72,7 +94,11 @@ export default function RootLayout({
     // the server cannot know the client's OS/localStorage theme preference
     // ahead of render, so without this the initial class-on-<html> mismatch
     // would otherwise log a false-positive hydration warning on every load.
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${display.variable} ${body.variable} ${figure.variable}`}
+    >
       <body>
         <ThemeProvider>
           {/* Global top progress bar - shows immediately on any navigation

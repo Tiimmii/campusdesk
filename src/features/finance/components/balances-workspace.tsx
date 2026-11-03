@@ -136,7 +136,7 @@ export function BalancesWorkspace({
   return (
     <section className="mx-auto w-full max-w-6xl space-y-6 px-6 py-10 lg:px-8">
       <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Finance
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">

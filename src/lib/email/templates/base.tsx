@@ -207,7 +207,7 @@ export function EmailLayout({
                 fontWeight: 700,
                 letterSpacing: "0.06em",
                 margin: "0 0 8px",
-                textTransform: "uppercase",
+                textTransform: "",
               }}
             >
               {eyebrow}

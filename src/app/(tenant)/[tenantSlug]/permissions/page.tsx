@@ -31,7 +31,7 @@ function PermissionsFallback() {
 function TenantAccessUnavailable() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Access unavailable
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
@@ -48,15 +48,15 @@ function TenantAccessUnavailable() {
 function TenantSuspendedState() {
   return (
     <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-      <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+      <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
         Workspace suspended
       </p>
       <h1 className="text-3xl font-semibold tracking-normal">
         This school workspace is suspended.
       </h1>
       <p className="text-sm leading-6 text-muted-foreground">
-        Protected school operations are unavailable until Platform reactivates this
-        workspace.
+        Protected school operations are unavailable until Platform reactivates
+        this workspace.
       </p>
     </section>
   );
@@ -211,7 +211,7 @@ async function PermissionsPageContent({
     <section className="mx-auto w-full max-w-5xl space-y-8 px-6 py-10 lg:px-8">
       <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div className="space-y-2">
-          <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+          <p className="text-sm font-semibold tracking-normal text-primary">
             School configuration
           </p>
           <h1 className="text-3xl font-semibold tracking-normal">

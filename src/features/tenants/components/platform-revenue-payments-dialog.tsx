@@ -127,7 +127,7 @@ export function PlatformRevenuePaymentsDialog({
           ) : rows ? (
             <div className="max-h-[50vh] overflow-y-auto rounded-md border">
               <table className="w-full text-sm">
-                <thead className="bg-muted/50 text-left text-xs font-medium uppercase tracking-normal text-muted-foreground">
+                <thead className="bg-muted/50 text-left text-xs font-medium tracking-normal text-muted-foreground">
                   <tr>
                     <th className="px-3 py-2">Receipt #</th>
                     <th className="px-3 py-2">Date</th>

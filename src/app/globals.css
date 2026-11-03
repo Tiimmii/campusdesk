@@ -1,3 +1,8 @@
+/* Hallmark · shape: app screen + marketing page · genre: modern-minimal · theme: custom
+ * paper: oklch(97% 0.008 250) · accent: oklch(91% 0.19 122) · display: Rethink Sans · body: Onest
+ * nav: ruled top bar on the page, ink rail in the app · signature: the school day as a scrubbed bell timetable · states: rest, hover, focus, active, disabled
+ * axes: light/grotesk-sans/chromatic-yellow · posture: committed (highlighter field on the hero, ink field on the day) · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S3 R4 V4 · weakest: S, the app tables still lean on the old shadcn surfaces so they take the new tokens but keep their shape */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,8 +10,13 @@
 @layer base {
   :root {
     --font-sans:
-      Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-      "Segoe UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+      var(--font-body), ui-sans-serif, system-ui, -apple-system,
+      BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display-stack:
+      var(--font-display), var(--font-body), ui-sans-serif, system-ui,
+      sans-serif;
+    --font-figure-stack:
+      var(--font-figure), ui-monospace, "SF Mono", Menlo, monospace;
     --panel-open-dur: 400ms;
     --panel-close-dur: 350ms;
     --panel-translate-y: 100px;
@@ -17,105 +27,97 @@
     --stagger-stagger: 40ms;
     --stagger-blur: 3px;
     --stagger-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    /* CampusDesk design tokens (UX-DR25) - Story 8.1. --primary is sourced
-       from CAMPUSDESK_TOKENS.PRIMARY_TEAL (#0F766E), ~5.5:1 contrast against
-       white (passes WCAG AA). --success/--warning/--info are new semantic
-       status tokens replacing the ad hoc hardcoded green/amber literals
-       previously scattered across badge.tsx and tenant-context-band.tsx.
-       Light mode: saturated color + near-white foreground (matches the
-       pre-existing --primary/--primary-foreground pairing convention).
-       --warning intentionally uses CAMPUSDESK_TOKENS.ACCESS_AMBER_TEXT
-       (#B45309, "amber-700", ~5.0:1 contrast against white) rather than
-       CAMPUSDESK_TOKENS.ACCESS_AMBER (#D97706) - the raw access-amber value
-       only reaches a 3.19:1 contrast ratio against white, below WCAG AA's
-       4.5:1 for normal text, so it is kept as the decorative/large-element
-       brand constant while this token is tuned for readable small
-       text/badges. --info has no existing hardcoded precedent to match;
-       picked to stay tonally consistent with the --chart-1 family. All
-       values verified via src/lib/theme/contrast.ts's own contrastRatio()
-       math before commit (see s12-1 story Dev Notes for the exact
-       verification script). --info and the --success/--warning/--info
-       "-foreground" pairs are not yet consumed by any component as of
-       Story 8.1 - they exist ahead of use, matching the --chart-1..5
-       domain-color mapping below (Story 8.3 consumes it) and giving
-       success/warning/info the same {DEFAULT, foreground} shape parity
-       --destructive already has, for a future solid-fill use (every
-       current consumer uses the softer bg-{token}/10 text-{token}
-       pattern instead). */
-    --primary: 175 77% 26%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
+
+    /* Marketing tokens, OKLCH. The app tokens below are the same colours
+       expressed as HSL triples because shadcn and the tenant branding
+       override (tenant-shell) both speak hsl(var(--x)). */
+    --color-paper: oklch(97% 0.008 250);
+    --color-paper-2: oklch(94% 0.012 250);
+    --color-paper-3: oklch(90% 0.016 252);
+    --color-ink: oklch(21% 0.045 265);
+    --color-ink-2: oklch(32% 0.05 265);
+    --color-muted: oklch(45% 0.03 262);
+    --color-rule: oklch(88% 0.015 255);
+    --color-field: oklch(91% 0.19 122);
+    --color-field-ink: oklch(21% 0.045 265);
+    --color-accent: oklch(91% 0.19 122);
+    --color-focus: oklch(45% 0.2 265);
+    --color-night: oklch(18% 0.045 265);
+    --color-night-2: oklch(25% 0.05 265);
+    --color-night-rule: oklch(34% 0.05 265);
+    --color-night-ink: oklch(95% 0.01 250);
+    --color-night-muted: oklch(72% 0.03 258);
+    --color-pen: oklch(50% 0.19 28);
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --dur-micro: 120ms;
+    --dur-short: 220ms;
+    --dur-long: 420ms;
+
+    --background: 211 50% 96.4%;
+    --foreground: 222 52% 11.5%;
+    --card: 211 79% 98.9%;
+    --card-foreground: 222 52% 11.5%;
+    --popover: 211 79% 98.9%;
+    --popover-foreground: 222 52% 11.5%;
+    --primary: 222 56% 15%;
+    --primary-foreground: 211 50% 96.4%;
+    --secondary: 211 37% 92.6%;
+    --secondary-foreground: 222 52% 11.5%;
+    --muted: 211 37% 92.6%;
+    --muted-foreground: 218 15% 35%;
+    --accent: 74 88% 63.5%;
+    --accent-foreground: 222 52% 11.5%;
+    --destructive: 0 69% 44.1%;
     --destructive-foreground: 0 0% 98%;
-    --success: 163 94% 24%;
+    --success: 141 64% 26.8%;
     --success-foreground: 0 0% 98%;
-    --warning: 26 90% 37%;
+    --warning: 35 100% 29.6%;
     --warning-foreground: 0 0% 98%;
-    --info: 224 76% 48%;
+    --info: 211 86% 37%;
     --info-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    /* Domain colors (UX-DR25): one chart color per staff module, reusing
-       the existing categorical chart-1..5 palette rather than a new set.
-       chart-1: Records, chart-2: Admissions, chart-3: Finance,
-       chart-4: Examinations, chart-5: Permissions. Consumed by Story 8.3's
-       page-by-page redesign, not by this story. */
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
+    --border: 214 22% 85.2%;
+    --input: 214 22% 85.2%;
+    --ring: 225 75% 43.5%;
+    /* One chart colour per staff module: records, admissions, finance,
+       examinations, permissions. */
+    --chart-1: 223 59% 22.2%;
+    --chart-2: 77 68% 42.5%;
+    --chart-3: 12 74% 57.2%;
+    --chart-4: 180 82% 31.7%;
+    --chart-5: 264 42% 54%;
+    --radius: 0.25rem;
   }
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    /* Dark-mode --primary sourced from CAMPUSDESK_TOKENS.PRIMARY_TEAL_DARK
-       (#5EEAD4, "teal-300") rather than reusing the light-mode PRIMARY_TEAL
-       hex, which only reaches ~3.6:1 against this dark background (below
-       AA). PRIMARY_TEAL_DARK reaches ~13.4:1 against both this background
-       and the near-black --primary-foreground below - comfortably passes
-       in both directions. */
-    --primary: 171 77% 64%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --success: 158 64% 52%;
-    --success-foreground: 0 0% 9%;
-    --warning: 43 96% 56%;
-    --warning-foreground: 0 0% 9%;
-    --info: 213 94% 68%;
-    --info-foreground: 0 0% 9%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background: 222 57% 6.5%;
+    --foreground: 211 37% 93.9%;
+    --card: 221 46% 10.2%;
+    --card-foreground: 211 37% 93.9%;
+    --popover: 221 46% 10.2%;
+    --popover-foreground: 211 37% 93.9%;
+    --primary: 75 81% 63%;
+    --primary-foreground: 222 57% 9%;
+    --secondary: 221 32% 15.8%;
+    --secondary-foreground: 211 37% 93.9%;
+    --muted: 221 32% 15.8%;
+    --muted-foreground: 218 13% 63.6%;
+    --accent: 221 32% 15.8%;
+    --accent-foreground: 211 37% 93.9%;
+    --destructive: 3 73% 57.2%;
+    --destructive-foreground: 222 57% 9%;
+    --success: 135 46% 58.7%;
+    --success-foreground: 222 57% 9%;
+    --warning: 39 82% 59.9%;
+    --warning-foreground: 222 57% 9%;
+    --info: 214 91% 72.4%;
+    --info-foreground: 222 57% 9%;
+    --border: 221 26% 19.8%;
+    --input: 221 26% 19.8%;
+    --ring: 216 100% 77.9%;
+    --chart-1: 222 79% 70.1%;
+    --chart-2: 79 69% 61.3%;
+    --chart-3: 12 96% 66.3%;
+    --chart-4: 180 47% 54.4%;
+    --chart-5: 262 67% 72.3%;
   }
 }
 
@@ -123,9 +125,41 @@
   * {
     @apply border-border;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     font-family: var(--font-sans);
+    font-synthesis: none;
     @apply bg-background text-foreground antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display-stack);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  section[id] {
+    scroll-margin-top: 4rem;
+  }
+  ::selection {
+    background: var(--color-field);
+    color: var(--color-field-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  [data-surface="night"] :focus-visible {
+    outline-color: var(--color-field);
+  }
+  .dark :focus-visible {
+    outline-color: hsl(var(--ring));
   }
 }
 

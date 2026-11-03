@@ -19,10 +19,7 @@ const TableHeader = React.forwardRef<
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
   <thead
-    className={cn(
-      "bg-muted text-xs uppercase text-muted-foreground",
-      className,
-    )}
+    className={cn("bg-muted text-xs text-muted-foreground", className)}
     ref={ref}
     {...props}
   />

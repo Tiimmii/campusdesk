@@ -120,8 +120,8 @@ export function MobileNavSheet({
                 <p
                   className={
                     accentTextHex
-                      ? "mb-1 px-2 text-xs font-semibold uppercase tracking-wider"
-                      : "mb-1 px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                      ? "mb-1 px-2 text-sm"
+                      : "mb-1 px-2 text-sm text-muted-foreground"
                   }
                   style={
                     accentTextHex

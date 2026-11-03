@@ -9,6 +9,7 @@ import {
   getPlatformNavGroups,
 } from "@/components/app-shell/platform-sidebar-nav";
 import { ShellTopBar } from "@/components/app-shell/shell-top-bar";
+import { WordmarkGlyph } from "@/components/landing/wordmark";
 import {
   deriveDarkModeHsl,
   hexToHsl,
@@ -65,16 +66,12 @@ function PlatformLogo({ accentTextHex }: { accentTextHex: string | null }) {
   return (
     // Story 9.2 (AC2): same md-lg collapsed icon-rail treatment as
     // TenantLogo - text hides below lg, icon centers itself.
-    <div className="flex h-14 items-center border-b px-4 shrink-0 md:justify-center md:px-0 lg:justify-start lg:px-4">
+    <div className="flex h-14 items-center border-b border-night-rule px-4 shrink-0 md:justify-center md:px-0 lg:justify-start lg:px-4">
       <div className="flex items-center gap-2.5">
-        <img
-          alt="Platform"
-          className="size-7 rounded-md object-contain"
-          src="/img/campusdesk-logo.png"
-        />
+        <WordmarkGlyph className="size-7 text-field" />
         <div className="hidden lg:block">
           <p
-            className="text-sm font-semibold leading-none"
+            className="font-display text-base font-extrabold leading-none"
             style={accentTextHex ? { color: accentTextHex } : undefined}
           >
             CampusDesk
@@ -83,7 +80,7 @@ function PlatformLogo({ accentTextHex }: { accentTextHex: string | null }) {
             className={
               accentTextHex
                 ? "text-[10px] leading-none mt-0.5"
-                : "text-[10px] text-muted-foreground leading-none mt-0.5"
+                : "text-xs text-night-muted leading-none mt-1"
             }
             style={
               accentTextHex ? { color: accentTextHex, opacity: 0.7 } : undefined
@@ -106,7 +103,7 @@ function PlatformContextBand({
   platformRoleSlug: string | null;
 }) {
   return (
-    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+    <p className="flex items-center gap-2 text-sm text-muted-foreground">
       <span>Platform</span>
       {platformRoleSlug ? (
         <>
@@ -205,7 +202,8 @@ export function PlatformShell({
           own accent color does - same transparent-border swap so a neutral
           gray seam doesn't cut across the user's chosen color. */}
       <aside
-        className="hidden md:flex md:flex-col md:w-[68px] lg:w-[280px] md:shrink-0 border-r bg-card"
+        data-surface="night"
+        className="hidden md:flex md:flex-col md:w-[68px] lg:w-[264px] md:shrink-0 border-r bg-night text-night-ink"
         style={
           accentHex
             ? { backgroundColor: accentHex, borderColor: "transparent" }
@@ -229,7 +227,9 @@ export function PlatformShell({
           mobileNavTitle="Platform"
           mobileNavAccentColorHex={accentHex}
           mobileNavAccentTextHex={accentTextHex}
-          contextSlot={<PlatformContextBand platformRoleSlug={platformRoleSlug} />}
+          contextSlot={
+            <PlatformContextBand platformRoleSlug={platformRoleSlug} />
+          }
         />
         {/* Live-caught fix: mirrors TenantShell's identical min-h-0 fix -
             without it, a tall page (e.g. the Platform audits table) grows this

@@ -11,7 +11,7 @@ export default function TenantDetailError({
   return (
     <main className="min-h-screen bg-background text-foreground">
       <section className="mx-auto flex min-h-screen w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
           School detail unavailable
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">

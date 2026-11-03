@@ -100,10 +100,12 @@ export function PlatformAccessRequestDetail({
       <div className="flex flex-col gap-4 border-b pb-6 md:flex-row md:items-start md:justify-between">
         <div className="space-y-3">
           <Button asChild variant="link" className="h-auto p-0">
-            <Link href="/platform/access-requests">Back to access requests</Link>
+            <Link href="/platform/access-requests">
+              Back to access requests
+            </Link>
           </Button>
           <div className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+            <p className="text-sm font-semibold tracking-normal text-primary">
               Access request detail
             </p>
             <h1 className="text-3xl font-semibold tracking-normal">
@@ -197,7 +199,7 @@ export function PlatformAccessRequestDetail({
           <dl className="grid gap-3 md:grid-cols-2">
             {metadataSummary.map((entry) => (
               <div className="space-y-1" key={entry.label}>
-                <dt className="text-xs font-medium uppercase tracking-normal text-muted-foreground">
+                <dt className="text-xs font-medium tracking-normal text-muted-foreground">
                   {entry.label}
                 </dt>
                 <dd className="break-words text-sm">{entry.value}</dd>
@@ -222,7 +224,7 @@ export function PlatformAccessRequestDetail({
         >
           <input name="requestId" type="hidden" value={request.id} />
           <div className="space-y-2">
-            <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+            <p className="text-sm font-semibold tracking-normal text-primary">
               Access request decision
             </p>
             <h2 className="text-xl font-semibold">Review outcome</h2>

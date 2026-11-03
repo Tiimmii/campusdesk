@@ -76,7 +76,7 @@ async function AssessmentQuestionsPageContent({
         >
           ← Back to assessments
         </Link>
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Examinations
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">

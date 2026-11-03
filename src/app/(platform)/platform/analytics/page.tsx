@@ -38,7 +38,7 @@ async function PlatformAnalytics() {
   if (actor.status !== "resolved") {
     return (
       <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
           Access pending
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">
@@ -52,14 +52,12 @@ async function PlatformAnalytics() {
     );
   }
 
-  const isPlatformActor = actor.memberships.some(
-    isPlatformMembership,
-  );
+  const isPlatformActor = actor.memberships.some(isPlatformMembership);
 
   if (!isPlatformActor) {
     return (
       <section className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col justify-center gap-4 px-6 py-16">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-muted-foreground">
+        <p className="text-sm font-medium tracking-[0.2em] text-muted-foreground">
           Access unavailable
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">
@@ -85,7 +83,7 @@ async function PlatformAnalytics() {
   return (
     <section className="mx-auto w-full max-w-5xl space-y-8 px-6 py-10 lg:px-8">
       <div className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-normal text-primary">
+        <p className="text-sm font-semibold tracking-normal text-primary">
           Platform analytics
         </p>
         <h1 className="text-3xl font-semibold tracking-normal">Analytics</h1>
