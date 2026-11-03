@@ -4,40 +4,23 @@
 // Platform UI uses, activates its administrator, adds a teacher, and fills a
 // few modules with sample records. Safe to rerun: it stops if the school
 // already exists. Requires the local Supabase stack and a bootstrapped
-// Platform admin (npm run bootstrap:platform).
+// Platform admin (npm run bootstrap:platform) whose email is passed as
+// PLATFORM_ADMIN_EMAIL. Richer data (exams, admissions, attendance, ...)
+// comes from seed-demo-content.mjs, which `npm run seed:demo` runs next.
 
-import { existsSync, readFileSync } from "node:fs";
 import { createClient } from "@supabase/supabase-js";
+import {
+  ANON,
+  PLATFORM_EMAIL,
+  SCHOOL_PASSWORD,
+  SLUG,
+  URL_,
+  ensureAuthUser,
+  must,
+  opts,
+  svc,
+} from "./demo-common.mjs";
 
-for (const file of [".env.local", ".env"]) {
-  if (!existsSync(file)) continue;
-  for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
-    const t = line.trim();
-    if (!t || t.startsWith("#") || !t.includes("=")) continue;
-    const [k, ...v] = t.split("=");
-    if (process.env[k.trim()] === undefined) {
-      process.env[k.trim()] = v
-        .join("=")
-        .trim()
-        .replace(/^['"]|['"]$/g, "");
-    }
-  }
-}
-
-const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const ANON = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-const SERVICE =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-
-if (!URL_?.includes("127.0.0.1") && !URL_?.includes("localhost")) {
-  console.error("Refusing to seed: NEXT_PUBLIC_SUPABASE_URL is not local.");
-  process.exit(1);
-}
-
-const SLUG = "northfield-academy";
-const PLATFORM_EMAIL =
-  process.env.PLATFORM_ADMIN_EMAIL || "superadmin@campusdesk.test";
-const SCHOOL_PASSWORD = process.env.SEED_SCHOOL_PASSWORD || "Desk-School-2026!";
 const ADMIN = {
   name: "Adaeze Okonkwo",
   first: "Adaeze",
@@ -49,37 +32,6 @@ const TEACHER = {
   last: "Bakare",
   email: "teacher@northfield.test",
 };
-
-const opts = { auth: { autoRefreshToken: false, persistSession: false } };
-const svc = createClient(URL_, SERVICE, opts);
-
-const must = (label, { data, error }) => {
-  if (error) throw new Error(`${label}: ${error.message}`);
-  return data;
-};
-
-async function ensureAuthUser(email) {
-  const made = await svc.auth.admin.createUser({
-    email,
-    password: SCHOOL_PASSWORD,
-    email_confirm: true,
-  });
-  if (!made.error) return made.data.user;
-  const list = must(
-    "list users",
-    await svc.auth.admin.listUsers({ perPage: 200 }),
-  );
-  const found = list.users.find((u) => u.email === email);
-  if (!found) throw new Error(`auth user ${email}: ${made.error.message}`);
-  must(
-    "reset password",
-    await svc.auth.admin.updateUserById(found.id, {
-      password: SCHOOL_PASSWORD,
-      email_confirm: true,
-    }),
-  );
-  return found;
-}
 
 const ACCOUNTANT = {
   first: "Ife",
@@ -195,6 +147,11 @@ async function main() {
   );
   let tenantId = existing?.id;
   if (!tenantId) {
+    if (!PLATFORM_EMAIL) {
+      throw new Error(
+        "Set PLATFORM_ADMIN_EMAIL to the bootstrapped Platform admin's email before the first seed.",
+      );
+    }
     const platform = must(
       "platform profile",
       await svc
@@ -549,20 +506,15 @@ async function main() {
   );
   must(
     "payment category",
-    await svc
-      .from("payment_categories")
-      .insert({
-        tenant_id: tenantId,
-        name: "Tuition",
-        description: "Tuition payments",
-      }),
+    await svc.from("payment_categories").insert({
+      tenant_id: tenantId,
+      name: "Tuition",
+      description: "Tuition payments",
+    }),
   );
   await seedPayments(tenantId);
 
   console.log("\nDone. Sign in at /sign-in:");
-  console.log(
-    `  Platform  ${PLATFORM_EMAIL}  (password from PLATFORM_ADMIN_PASSWORD)`,
-  );
   console.log(
     `  School    ${ADMIN.email}  /  ${SCHOOL_PASSWORD}   -> /${SLUG}`,
   );

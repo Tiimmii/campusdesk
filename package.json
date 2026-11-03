@@ -15,7 +15,7 @@
     "db:verify": "npm run db:reset && npm run db:test",
     "bootstrap:platform": "node scripts/bootstrap-platform-admin.mjs",
     "check:migrations": "node scripts/check-migration-numbering.mjs",
-    "seed:demo": "node scripts/seed-demo-school.mjs"
+    "seed:demo": "node scripts/seed-demo-school.mjs && node scripts/seed-demo-content.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -5,7 +5,7 @@ A multi-tenant school management platform: one deployment serves many schools, e
 ## Highlights
 
 - **Multi-tenancy and isolation**: tenant-scoped data enforced in the database with RLS, plus a platform-admin layer for onboarding and managing schools.
-- **Role-based access**: built-in and custom roles with granular permissions, and role-specific dashboards for platform staff, school staff, teachers, students and guardians.
+- **Role-based access**: built-in and custom roles with granular permissions, and a "Today" queue built from what the signed-in person's permissions let them act on (staff, teachers, students and guardians each see their own work).
 - **Academic operations**: academic structure, student and staff records, bulk import, attendance.
 - **Admissions**: public application flows and online entrance exams.
 - **Examinations**: question banks, timed assessments with autosave and recovery, grading, gated result publishing.
@@ -19,8 +19,43 @@ The interface is built around one idea: the school day as a bell timetable.
 
 - **Landing** (`src/app/page.tsx`, `src/components/landing/`): a highlighter-yellow hero with a hoverable timetable, a pinned "day" section where scrolling moves a clock through six modules (GSAP ScrollTrigger), a per-school branding switcher, a try-it exam autosave demo, and a role accordion. All people, schools and amounts shown are samples.
 - **Tokens** (`src/app/globals.css`): ink navy, paper, one highlighter accent. Display face Rethink Sans, body Onest, figures Geist Mono, all through `next/font`.
-- **App shell**: ink rail with a highlighter active state, ruled dashboard metrics, square-cornered controls. Tenant branding overrides still apply on top.
+- **App shell**: a top bar instead of a sidebar. The school's name opens a school menu (setup pages, your role and scope), section links sit beside it (Today, People, Intake, Assessments, Ledger, plus More), and a command palette (⌘K) jumps to pages and finds people by name. The Platform console keeps an ink rail. Tenant branding overrides still apply on top: a school's accent colour fills the top bar.
+- **Today** (`src/features/desk/`): replaces per-role dashboards with one numbered queue (scripts to mark, approvals, applications, unpaid fees; a student's open quiz and fees owing; a parent's children).
 - **Auth and request-access** share the timetable motif.
+
+## Try the demo
+
+A demo school, **Northfield Academy**, is loaded with sample data: 60 students and their guardians, staff, six question banks (70 questions), nine exams in every state (draft, awaiting approval, scheduled, open, completed with published results), admission intakes with 26 applicants, five weeks of registers, fee schedules and payments, and sent messages. Every name, score and amount is synthetic.
+
+Sign in at `/sign-in` with any of these. All four use the same password.
+
+| Role                                   | Email                       | Password            |
+| -------------------------------------- | --------------------------- | ------------------- |
+| School administrator                   | `admin@northfield.test`     | `Desk-School-2026!` |
+| Teacher                                | `teacher@northfield.test`   | `Desk-School-2026!` |
+| Parent (two children, JSS 1 and JSS 3) | `guardian1@northfield.test` | `Desk-School-2026!` |
+| Student (JSS 1)                        | `student@northfield.test`   | `Desk-School-2026!` |
+
+What to look at:
+
+- **Administrator**: Today shows an assessment awaiting approval, six scripts to mark, and unpaid fees. Try People, Intake (26 applicants), Assessments, Ledger and the Setup pages in the school menu.
+- **Teacher**: marking queue and registers for the classes they teach.
+- **Student**: an English quiz that is open right now (the timed runtime saves as you go), a published Mathematics result, and fees owing.
+- **Parent**: both children's results, fees and attendance in one place.
+
+These are shared demo accounts: anyone with this page can sign in and change the data. The Platform console (onboarding and managing schools) is private and has no demo login.
+
+### Loading the demo data
+
+```bash
+npx supabase start            # local stack
+npm run bootstrap:platform    # once; creates your own Platform admin
+PLATFORM_ADMIN_EMAIL=<that admin's email> npm run seed:demo
+```
+
+`npm run seed:demo` provisions the school, then fills it. It is safe to rerun: it only adds what is missing. To change the shared password, set `SEED_SCHOOL_PASSWORD` before running it.
+
+The seed refuses to run against anything but a local database. To fill a hosted demo project on purpose, set `NEXT_PUBLIC_SUPABASE_URL` and the service-role key for that project in `.env.local` and add `SEED_ALLOW_REMOTE=1`. Only do this for a project that holds nothing but demo data.
 
 ## Stack
 
@@ -162,6 +197,7 @@ npm run dev:inngest
 npm run lint
 npm run typecheck
 npm run test
+npm run seed:demo
 npm run db:verify
 npm run build
 npm start
