@@ -1,6 +1,8 @@
 {
   "version": 2,
-  "regions": ["dub1"],
+  "regions": [
+    "dub1"
+  ],
   "builds": [
     {
       "src": "package.json",
@@ -11,8 +13,5 @@
     "env": {
       "NODE_VERSION": "24.x"
     }
-  },
-  "github": {
-    "enabled": false
   }
 }
