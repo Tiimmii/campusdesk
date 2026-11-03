@@ -15,9 +15,12 @@
     "db:verify": "npm run db:reset && npm run db:test",
     "bootstrap:platform": "node scripts/bootstrap-platform-admin.mjs",
     "check:migrations": "node scripts/check-migration-numbering.mjs",
+    "chat:knowledge": "node scripts/load-chat-knowledge.mjs",
+    "chat:faq": "node scripts/chat-faq-check.mjs",
     "seed:demo": "node scripts/seed-demo-school.mjs && node scripts/seed-demo-content.mjs"
   },
   "dependencies": {
+    "@google/genai": "^2.32.0",
     "@gsap/react": "^2.1.2",
     "@radix-ui/react-slot": "^1.2.2",
     "@react-email/components": "^1.0.12",
@@ -43,7 +46,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.8.0",
-    "resend": "^6.17.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.3.0",
     "vercel": "^65.9.0",

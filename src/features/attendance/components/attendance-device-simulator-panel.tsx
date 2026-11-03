@@ -64,7 +64,7 @@ function friendlyDeviceScanError(code: string, message: string): string {
 // simulation plan) - dev-only, hidden in production (gated by the page
 // itself checking process.env.NODE_ENV, matching this codebase's own
 // established convention - src/lib/errors/action-result.ts,
-// src/lib/email/resend.ts). Only the "hardware recognized a person" step
+// src/lib/email/mailer.ts). Only the "hardware recognized a person" step
 // is faked (there is no real device to press a button on) - this sends a
 // REAL request at the REAL attendance-device-intake function, exercising
 // the actual record_device_attendance RPC/roster/idempotency pipeline

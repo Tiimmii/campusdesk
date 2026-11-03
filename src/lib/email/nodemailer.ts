@@ -2,12 +2,12 @@ import "server-only";
 
 import nodemailer, { type Transporter } from "nodemailer";
 
-import type { EmailAttachment } from "@/lib/email/resend";
+import type { EmailAttachment } from "@/lib/email/mailer";
 
 // Development-only transport: an Ethereal Email test account, created once
 // per dev-server process and reused (do not call createTestAccount() per
 // send - it provisions a new throwaway inbox each time). Never used in
-// production/staging - see sendEmail() in ./resend.ts for the environment
+// production/staging - see sendEmail() in ./mailer.ts for the environment
 // branch. No real credentials, no real external delivery, no dependency on
 // Supabase's own local Mailpit container (confirmed unreachable from the
 // host - see this story's Context notes).

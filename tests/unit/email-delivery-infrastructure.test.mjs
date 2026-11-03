@@ -18,7 +18,7 @@ const requiredPaths = [
   "src/lib/inngest/events.ts",
   "src/lib/inngest/functions/internal-smoke-test.ts",
   "src/app/api/inngest/route.ts",
-  "src/lib/email/resend.ts",
+  "src/lib/email/mailer.ts",
   "src/lib/email/nodemailer.ts",
   "src/lib/email/templates/base.tsx",
 ];
@@ -28,12 +28,11 @@ for (const requiredPath of requiredPaths) {
 }
 
 // package.json must declare the five new dependencies this story adds -
-// pre-approved by architecture.md's own long-standing Inngest/Resend
+// pre-approved by architecture.md's own long-standing Inngest
 // prescription, not an unplanned dependency.
 const packageJson = JSON.parse(read("package.json"));
 for (const dependency of [
   "inngest",
-  "resend",
   "nodemailer",
   "@react-email/components",
   "@react-email/render",
@@ -48,7 +47,7 @@ assert(
   "package.json must declare @types/nodemailer as a dev dependency",
 );
 
-const resendModule = read("src/lib/email/resend.ts");
+const resendModule = read("src/lib/email/mailer.ts");
 const nodemailerModule = read("src/lib/email/nodemailer.ts");
 const inngestClient = read("src/lib/inngest/client.ts");
 const inngestRoute = read("src/app/api/inngest/route.ts");
@@ -58,18 +57,18 @@ const smokeTestFunction = read(
 
 // sendEmail() must genuinely branch on environment rather than always using
 // one provider - the whole point of this story. AC2 explicitly requires an
-// EMAIL_PROVIDER=resend override in addition to NODE_ENV=production, and
+// EMAIL_PROVIDER=smtp override in addition to NODE_ENV=production, and
 // ambiguous environments (test, unset, staging without the override) must
-// default to the dev/Nodemailer path, not silently attempt Resend.
+// default to the dev/Ethereal path, not silently attempt SMTP.
 assert(
-  resendModule.includes('EMAIL_PROVIDER === "resend"') &&
+  resendModule.includes('EMAIL_PROVIDER === "smtp"') &&
     resendModule.includes('NODE_ENV === "production"'),
-  "sendEmail() must honor both an EMAIL_PROVIDER=resend override and NODE_ENV=production, per AC2",
+  "sendEmail() must honor both an EMAIL_PROVIDER=smtp override and NODE_ENV=production, per AC2",
 );
 assert(
   resendModule.includes("sendDevEmail") &&
-    resendModule.includes("resend.emails.send"),
-  "sendEmail() must call both the dev (Nodemailer) and non-dev (Resend) paths depending on environment",
+    resendModule.includes("getSmtpTransporter().sendMail"),
+  "sendEmail() must call both the dev (Nodemailer) and non-dev (SMTP) paths depending on environment",
 );
 assert(
   resendModule.includes("NonRetriableError"),

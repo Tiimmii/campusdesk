@@ -26,7 +26,7 @@ const actions = read("src/features/broadcasts/actions.ts");
 const wizard = read(
   "src/features/broadcasts/components/compose-broadcast-wizard.tsx",
 );
-const resend = read("src/lib/email/resend.ts");
+const mailer = read("src/lib/email/mailer.ts");
 const nodemailer = read("src/lib/email/nodemailer.ts");
 const broadcastSend = read("src/lib/inngest/functions/broadcast-send.ts");
 const migration = read("supabase/migrations/000141_broadcast_attachments.sql");
@@ -91,14 +91,14 @@ assert(
   "the compose wizard uploads attachments client-side and includes them in the composeBroadcast call",
 );
 
-// Resend/Nodemailer: both must accept the same attachment shape so the
+// SMTP/dev mailers: both must accept the same attachment shape so the
 // dev-vs-production email path stays interchangeable (sendEmail's own
 // long-standing contract).
 assert(
-  resend.includes("export type EmailAttachment") &&
-    resend.includes("attachments?: EmailAttachment[]") &&
-    resend.includes("attachments: input.attachments?.map("),
-  "sendEmail (resend.ts) accepts and forwards attachments to the Resend SDK",
+  mailer.includes("export type EmailAttachment") &&
+    mailer.includes("attachments?: EmailAttachment[]") &&
+    mailer.includes("attachments: input.attachments?.map("),
+  "sendEmail (mailer.ts) accepts and forwards attachments to the SMTP transport",
 );
 assert(
   nodemailer.includes("attachments?: EmailAttachment[]") &&

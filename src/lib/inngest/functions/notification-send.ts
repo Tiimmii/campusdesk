@@ -7,7 +7,7 @@ import {
   buildEventEnvelope,
   type InngestEventEnvelope,
 } from "@/lib/inngest/events";
-import { sendEmail } from "@/lib/email/resend";
+import { sendEmail } from "@/lib/email/mailer";
 import { NotificationEmail } from "@/lib/email/templates/notification";
 import { getTenantBrandingForServiceRoleSend } from "@/features/branding/queries";
 import { getCanonicalAppUrl } from "@/lib/auth/app-url";

@@ -7,7 +7,7 @@ import {
   buildEventEnvelope,
   type InngestEventEnvelope,
 } from "@/lib/inngest/events";
-import { sendEmail } from "@/lib/email/resend";
+import { sendEmail } from "@/lib/email/mailer";
 import { ApplicationReceivedEmail } from "@/lib/email/templates/prospect-application-confirmation";
 import { getTenantBrandingForServiceRoleSend } from "@/features/branding/queries";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/service-role";

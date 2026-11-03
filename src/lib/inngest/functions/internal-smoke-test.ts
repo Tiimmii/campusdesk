@@ -5,7 +5,7 @@ import {
   buildEventEnvelope,
   type InngestEventEnvelope,
 } from "@/lib/inngest/events";
-import { sendEmail } from "@/lib/email/resend";
+import { sendEmail } from "@/lib/email/mailer";
 import {
   SmokeTestEmail,
   type SmokeTestBrandingMode,
