@@ -12,6 +12,7 @@ A multi-tenant school management platform: one deployment serves many schools, e
 - **Finance**: fee structures, balances, manual and online payments (Paystack), receipts, summaries with charts.
 - **Communication**: broadcasts, notifications, branded transactional email.
 - **Auditability**: scoped audit logs across the platform.
+- **AI assistant**: a landing-page chatbot and an in-app assistant that streams, uses a tiny RAG and read-only tools that run as the signed-in user, with database-enforced limits and kill switches.
 
 ## Design
 
@@ -56,6 +57,56 @@ PLATFORM_ADMIN_EMAIL=<that admin's email> npm run seed:demo
 `npm run seed:demo` provisions the school, then fills it. It is safe to rerun: it only adds what is missing. To change the shared password, set `SEED_SCHOOL_PASSWORD` before running it.
 
 The seed refuses to run against anything but a local database. To fill a hosted demo project on purpose, set `NEXT_PUBLIC_SUPABASE_URL` and the service-role key for that project in `.env.local` and add `SEED_ALLOW_REMOTE=1`. Only do this for a project that holds nothing but demo data.
+
+## AI assistant
+
+Two small assistants share one chat core ([src/features/chat/](src/features/chat/)):
+
+- **Landing assistant**: a chat bubble on the public page. It keeps a multi-turn conversation per browser session, streams answers, and is grounded in a small knowledge base ([content/chat-knowledge/](content/chat-knowledge/), 25 chunks searched with Postgres full-text search). It has three read-only tools that touch no data and cannot see any school.
+- **School assistant**: a side panel in the signed-in app (top-bar button, command palette, or `/`). It looks things up through read-only tools that run as the signed-in user, so row-level security still decides what comes back: a parent sees their own children, a teacher their own marking. Tools a person's role and permissions don't allow are never shown to the model. Every lookup is written to the activity log (tool name and outcome, no data).
+
+It is read-only by design: it cannot change anything or send anything.
+
+### Cost and abuse controls
+
+Every request is counted in Postgres **before** the model is called, so a cap stops spending immediately.
+
+- Per-visitor (by network address) and per-user limits (per minute and per day), a daily and monthly cap for each assistant, and one per-minute cap across both. Defaults: 30 a day per visitor, 80 a day per signed-in user, 200 a day and 4,000 a month per assistant, and 5 a minute overall. The per-minute cap exists because Gemini's free tier allows only about ten model requests a minute (a lookup can use two or three); when the provider or this cap is reached, people see "busy, try again in a minute" instead of an error. Keep the daily total under your provider's free allowance.
+- Replies are capped at 400 tokens (landing) or 700 (school); only the last 12 messages are sent back to the model.
+- Switches, fastest first: `CHAT_LANDING_ENABLED=false` / `CHAT_SCHOOL_ENABLED=false` in the environment, the owner page at `/platform/assistant` (usage, limits, kill switches; Platform super administrator only), and a per-school switch under Setup, Assistant.
+
+### Setup
+
+```bash
+GEMINI_API_KEY=...            # free-tier key from https://aistudio.google.com/apikey
+CHAT_PROVIDER=gemini          # default
+CHAT_MODEL=gemini-3.5-flash-lite   # check it is on your tier in Google AI Studio
+CHAT_COOKIE_SECRET=...        # optional; signs the visitor cookie (falls back to the service-role key)
+CHAT_LANDING_ENABLED=true     # set to false to switch an assistant off
+CHAT_SCHOOL_ENABLED=true
+```
+
+1. Apply the migrations (`000180` to `000183`: chat tables, search, per-school switch, owner controls).
+2. Load the knowledge base: `npm run chat:knowledge`. On a hosted project add `SEED_ALLOW_REMOTE=1`.
+3. Check retrieval: `npm run chat:faq` runs a fixed list of 24 questions (and 3 off-topic ones) against it.
+
+Without a key, `CHAT_PROVIDER=fake` runs a local stand-in that answers from the retrieved text and calls tools by keyword. It is refused in production and exists so the UI and permissions can be walked with no API key.
+
+On Google's free tier, prompts may be used to improve their products, so the hosted demo should only ever hold the synthetic Northfield data. Chats are stored: landing chats for 30 days, school chats until the person clears them. The demo accounts are shared, so treat anything typed into them as public.
+
+### What each demo role can ask
+
+| Account        | Try asking                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Administrator  | "Anything waiting to mark?", "Who owes fees?", "How is attendance this month?", "Find Adeyemi" |
+| Teacher        | "Anything waiting to mark?", "What exams are scheduled?"                                       |
+| Student        | "Do I owe fees?", "Do I have an exam open?", "How did I do in my results?"                     |
+| Parent         | "Do my children owe fees?", "How are my children doing in exams?"                              |
+| Visitor (home) | "How do admissions work?", "Can parents see results?", "How do I request access?"              |
+
+### Tests
+
+`node --test tests/unit/chat-*.test.mjs` covers the turn loop, limits, the landing and school handlers, a role-by-tool matrix, prompt-injection cases and source guards (the service role and provider key stay where they belong; tools are read-only). Database checks are in `supabase/tests/chat_*.sql`.
 
 ## Stack
 

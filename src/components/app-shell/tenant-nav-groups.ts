@@ -11,6 +11,7 @@ import {
   Inbox,
   ListChecks,
   Mail,
+  MessageCircle,
   Palette,
   Settings,
   Shield,
@@ -284,6 +285,11 @@ export function buildTenantNav(
             icon: Shield,
           },
         ]
+      : []),
+    // assistant/page.tsx gates on school_administrator or this permission.
+    ...(roleTemplateSlug === "school_administrator" ||
+    permissionCodes.includes("institution_profile.manage")
+      ? [{ label: "Assistant", href: `${base}/assistant`, icon: MessageCircle }]
       : []),
     ...(isAdmin || permissionCodes.includes("audit.read")
       ? [{ label: "Activity", href: `${base}/audits`, icon: ClipboardCheck }]

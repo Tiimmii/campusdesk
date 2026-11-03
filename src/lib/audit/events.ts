@@ -37,6 +37,7 @@ export const AUDIT_ENTITY_TYPES = {
   ADMISSIONS_REQUIREMENT: "admissions_requirement",
   ADMISSION_PERIOD: "admission_period",
   APPROVAL_REQUEST: "approval_request",
+  ASSISTANT_TOOL: "assistant_tool",
 } as const;
 
 export const AUDIT_MODULE_SLUGS = {
@@ -73,6 +74,8 @@ export const AUDIT_ACTIONS = {
   ACCESS_REQUEST_SUBMITTED: "access_request.submitted",
   ACCESS_REQUEST_STATUS_UPDATED: "access_request.status_updated",
   AUDIT_RECORDED: "audit.recorded",
+  ASSISTANT_TOOL_INVOKED: "assistant.tool.invoked",
+  ASSISTANT_SETTING_UPDATED: "assistant.setting.updated",
   RECORDS_STUDENT_CREATED: "records.student.created",
   RECORDS_STUDENT_UPDATED: "records.student.updated",
   RECORDS_STUDENT_STATUS_CHANGED: "records.student.status_changed",
@@ -163,6 +166,10 @@ const AUDIT_DESCRIPTIONS: Record<AuditAction, string> = {
   [AUDIT_ACTIONS.ACCESS_REQUEST_STATUS_UPDATED]:
     "Access request status was updated.",
   [AUDIT_ACTIONS.AUDIT_RECORDED]: "Audit event was recorded.",
+  [AUDIT_ACTIONS.ASSISTANT_TOOL_INVOKED]:
+    "The school assistant looked something up on behalf of a user.",
+  [AUDIT_ACTIONS.ASSISTANT_SETTING_UPDATED]:
+    "The school assistant was switched on or off for the school.",
   [AUDIT_ACTIONS.RECORDS_STUDENT_CREATED]: "Student record was created.",
   [AUDIT_ACTIONS.RECORDS_STUDENT_UPDATED]: "Student record was updated.",
   [AUDIT_ACTIONS.RECORDS_STUDENT_STATUS_CHANGED]:

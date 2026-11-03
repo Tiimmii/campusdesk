@@ -8,6 +8,7 @@ import Schools from "@/components/landing/schools";
 import ExamDemo from "@/components/landing/exam-demo";
 import Roles from "@/components/landing/roles";
 import Close from "@/components/landing/close";
+import LandingChat from "@/features/chat/components/landing-chat";
 
 export const metadata: Metadata = {
   title: "The school day, run from one desk",
@@ -34,6 +35,7 @@ const page = () => {
         <Roles />
         <Close />
       </main>
+      <LandingChat />
     </>
   );
 };

@@ -10,6 +10,7 @@ import {
   Coins,
   History,
   LineChart,
+  MessageCircle,
   Users,
   Wallet,
 } from "lucide-react";
@@ -58,6 +59,10 @@ const PLATFORM_NAV_ITEMS: NavItem[] = [
     href: "/platform/broadcast-credits",
     icon: Coins,
   },
+  // AI assistant usage, limits and switches. Visible to Platform staff like the
+  // other items, but every read and write is checked in the database for the
+  // super administrator role.
+  { label: "Assistant", href: "/platform/assistant", icon: MessageCircle },
   // User-requested: previously only reachable from the account settings
   // page, moved to its own sidebar-linked route - matches the tenant
   // side's identical move.

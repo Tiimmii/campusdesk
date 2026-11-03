@@ -241,6 +241,12 @@ for (const file of srcFiles) {
         // precedent exactly (auth.admin.inviteUserByEmail/resetPasswordForEmail
         // are only reachable via the service-role client).
         relative === "src/features/records/guardian-invitation-service.ts" ||
+        // AI chat: visitors have no login, so the landing route and the
+        // retention job (AD-4, AD-5) are the only chat code allowed to hold the
+        // service role. School-surface tools must never import it (AD-8).
+        relative === "src/app/api/chat/landing/route.ts" ||
+        relative === "src/app/api/chat/school/[tenantSlug]/route.ts" ||
+        relative === "src/lib/inngest/functions/chat-retention.ts" ||
         relative === "src/lib/inngest/functions/staff-bulk-import.ts" ||
         relative === "src/lib/inngest/functions/student-bulk-import.ts" ||
         relative === "src/lib/inngest/functions/prospect-bulk-import.ts" ||

@@ -12,6 +12,8 @@ import type { TenantStatus } from "@/components/app-shell/tenant-context-band";
 import { TenantTopNav } from "@/components/app-shell/tenant-top-nav";
 import { ShellTopBar } from "@/components/app-shell/shell-top-bar";
 import { NotificationBell } from "@/features/notifications/components/notification-bell";
+import AssistantButton from "@/features/chat/components/assistant-button";
+import SchoolAssistant from "@/features/chat/components/school-assistant";
 import {
   deriveDarkModeHsl,
   hexToHsl,
@@ -28,6 +30,9 @@ type TenantShellProps = {
   // "degrade gracefully when there's nothing to show" posture as every
   // other optional prop on this component.
   tenantId?: string | null;
+  // The school assistant shows only when a layout confirms it is on for this
+  // school; every other branch (denied, suspended, archived) leaves it off.
+  assistantEnabled?: boolean;
   tenantName: string;
   tenantStatus: TenantStatus;
   roleTemplateSlug: string | null;
@@ -72,6 +77,7 @@ type TenantShellProps = {
 export function TenantShell({
   tenantSlug,
   tenantId = null,
+  assistantEnabled = false,
   tenantName,
   tenantStatus,
   roleTemplateSlug,
@@ -203,6 +209,9 @@ export function TenantShell({
           actorName={actorName}
           currentTenantSlug={tenantSlug}
           switchableTenants={switchableTenants}
+          assistantSlot={
+            tenantId && assistantEnabled ? <AssistantButton /> : null
+          }
           notificationBellSlot={
             tenantId ? <NotificationBell tenantId={tenantId} /> : null
           }
@@ -248,6 +257,9 @@ export function TenantShell({
             scrolls the outer document past the shell's real height. */}
         <main className="flex-1 min-h-0 overflow-y-auto">{children}</main>
       </div>
+      {tenantId && assistantEnabled ? (
+        <SchoolAssistant tenantSlug={tenantSlug} />
+      ) : null}
     </div>
   );
 }

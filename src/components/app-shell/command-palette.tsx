@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { SearchIcon, UserIcon } from "lucide-react";
+import { MessageCircleIcon, SearchIcon, UserIcon } from "lucide-react";
 
 import {
   CommandDialog,
@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import type { NavGroup } from "@/components/app-shell/mobile-nav-sheet";
+import { openAssistant } from "@/features/chat/components/assistant-events";
 import {
   searchPeople,
   type PersonHit,
@@ -25,9 +26,13 @@ import {
 export function CommandPalette({
   groups,
   tenantSlug = null,
+  assistantAvailable = false,
 }: {
   groups: NavGroup[];
   tenantSlug?: string | null;
+  // Only when the assistant is mounted for this school; otherwise the entry
+  // would do nothing.
+  assistantAvailable?: boolean;
 }) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -156,6 +161,20 @@ export function CommandPalette({
                   </span>
                 </CommandItem>
               ))}
+            </CommandGroup>
+          ) : null}
+          {tenantSlug && assistantAvailable ? (
+            <CommandGroup heading="Assistant">
+              <CommandItem
+                onSelect={() => {
+                  setOpen(false);
+                  openAssistant();
+                }}
+                value="Ask the assistant"
+              >
+                <MessageCircleIcon aria-hidden="true" />
+                Ask the assistant
+              </CommandItem>
             </CommandGroup>
           ) : null}
           <CommandGroup heading="Go to">

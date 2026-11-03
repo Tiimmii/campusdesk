@@ -8,6 +8,7 @@ import { getSwitchableTenants } from "@/lib/auth/switchable-tenants";
 import { TenantShell } from "@/components/app-shell/tenant-shell";
 import type { TenantStatus } from "@/components/app-shell/tenant-context-band";
 import { getCurrentTenantBranding } from "@/features/branding/queries";
+import { isSchoolAssistantEnabled } from "@/features/chat/server/assistant-enabled";
 import { GOOGLE_FONTS_HREF } from "@/features/branding/font-stacks";
 
 type TenantLayoutProps = {
@@ -228,12 +229,15 @@ async function TenantShellContent({ children, params }: TenantLayoutProps) {
     );
   }
 
+  const assistantEnabled = await isSchoolAssistantEnabled(tenant.id);
+
   return (
     <>
       {brandingFontLink}
       <TenantShell
         tenantSlug={tenantSlug}
         tenantId={tenant.id}
+        assistantEnabled={assistantEnabled}
         tenantName={tenantName}
         tenantStatus={tenantStatus}
         roleTemplateSlug={membership.roleTemplateSlug}

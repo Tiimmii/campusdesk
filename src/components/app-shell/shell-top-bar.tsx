@@ -89,6 +89,8 @@ type ShellTopBarProps = {
   // carries the viewer's personal pages. Platform passes none of these and
   // keeps its sidebar layout.
   leadingSlot?: React.ReactNode;
+  // The school assistant button; absent on the Platform console.
+  assistantSlot?: React.ReactNode;
   searchTenantSlug?: string | null;
   drawerBelow?: "md" | "lg";
   personalLinks?: { label: string; href: string }[];
@@ -262,6 +264,7 @@ export function ShellTopBar({
   mobileNavLogoUrl = null,
   mobileNavShowBadge = false,
   leadingSlot = null,
+  assistantSlot = null,
   searchTenantSlug = null,
   drawerBelow = "md",
   personalLinks = [],
@@ -303,7 +306,9 @@ export function ShellTopBar({
           <CommandPalette
             groups={mobileNavGroups}
             tenantSlug={searchTenantSlug}
+            assistantAvailable={Boolean(assistantSlot)}
           />
+          {assistantSlot}
           {notificationBellSlot}
           <Button
             asChild
