@@ -76,7 +76,7 @@ verify_jwt = false
 
 [db.seed]
 enabled = true
-sql_paths = ["./seeds/001_platform_catalog.sql"]
+sql_paths = ["./seeds/001_platform_catalog.sql", "./seeds/002_permission_catalog.sql"]
 
 # Same "whole-file push" hazard as [auth] below: this project is on the free
 # tier, which does not support vector buckets. Omitting [storage.vector]

@@ -1,0 +1,12 @@
+# Dev tooling and local-only files at the project root: not needed to build or
+# run the app. Anchored with a leading slash so nested folders such as
+# src/lib/supabase are never matched.
+/.claude
+/.github
+/_bmad
+/_bmad-output
+/tests
+/supabase
+/scripts
+/.env*
+/README.md
